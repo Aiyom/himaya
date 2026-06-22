@@ -1,8 +1,15 @@
 import asyncio
+import os
 from collections.abc import AsyncGenerator
 
 import pytest
 from httpx import ASGITransport, AsyncClient
+
+# Set required env vars before any app imports happen.
+os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://u:p@localhost/test")
+os.environ.setdefault("REDIS_URL", "redis://localhost:6379/0")
+os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-min-32-chars-long-enough")
+os.environ.setdefault("AGENT_JWT_SECRET_KEY", "agent-secret-key-min-32-chars-long")
 
 from app.main import create_app
 
