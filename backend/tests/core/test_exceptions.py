@@ -1,12 +1,7 @@
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from app.core.exceptions import (
-    AuthenticationError,
-    ForbiddenError,
-    NotFoundError,
-    ValidationError,
-)
+from app.core.exceptions import AuthenticationError
 from app.core.responses import api_response
 
 

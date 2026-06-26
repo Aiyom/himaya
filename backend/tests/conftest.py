@@ -10,6 +10,7 @@ os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://u:p@localhost/test")
 os.environ.setdefault("REDIS_URL", "redis://localhost:6379/0")
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-min-32-chars-long-enough")
 os.environ.setdefault("AGENT_JWT_SECRET_KEY", "agent-secret-key-min-32-chars-long")
+os.environ.setdefault("ENVIRONMENT", "production")
 
 from app.main import create_app
 
@@ -23,6 +24,9 @@ def event_loop():
 
 @pytest.fixture
 async def client() -> AsyncGenerator[AsyncClient, None]:
+    from app.core.config import get_settings
+
+    get_settings.cache_clear()
     app = create_app()
     async with AsyncClient(
         transport=ASGITransport(app=app),

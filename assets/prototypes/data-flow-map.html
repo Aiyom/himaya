@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Himaya — Data Flow Map</title>
+    <style>
+        :root {
+            --bg: #0F172A;
+            --card: #1E293B;
+            --card-hover: #334155;
+            --border: #334155;
+            --text: #F1F5F9;
+            --text-muted: #94A3B8;
+            --green: #10B981;
+            --green-bg: rgba(16,185,129,0.1);
+            --red: #EF4444;
+            --red-bg: rgba(239,68,68,0.1);
+            --orange: #F59E0B;
+            --orange-bg: rgba(245,158,11,0.1);
+            --blue: #3B82F6;
+            --blue-bg: rgba(59,130,246,0.1);
+            --purple: #8B5CF6;
+            --teal: #14B8A6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            direction: rtl;
+        }
+
+        .header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: var(--green);
+        }
+
+        .logo span { color: var(--text); font-weight: 400; }
+
+        .breadcrumb {
+            color: var(--text-muted);
+            font-size: 0.9em;
+        }
+
+        .breadcrumb a { color: var(--teal); text-decoration: none; }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px 32px;
+        }
+
+        .page-title {
+            font-size: 1.4em;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            font-size: 0.95em;
+        }
+
+        /* Summary Cards */
+        .summary-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .summary-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .summary-card .label {
+            color: var(--text-muted);
+            font-size: 0.85em;
+            margin-bottom: 8px;
+        }
+
+        .summary-card .value {
+            font-size: 1.8em;
+            font-weight: 700;
+        }
+
+        .summary-card .sub {
+            font-size: 0.8em;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .nca-4 { color: var(--red); }
+        .nca-3 { color: var(--orange); }
+        .nca-2 { color: var(--blue); }
+        .nca-1 { color: var(--green); }
+
+        /* Data Table */
+        .table-section {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .table-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .table-header h3 {
+            font-size: 1.1em;
+        }
+
+        .table-header .db-badge {
+            background: var(--blue-bg);
+            color: var(--blue);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: right;
+            padding: 12px 20px;
+            font-size: 0.8em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(0,0,0,0.2);
+        }
+
+        td {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.95em;
+        }
+
+        tr:last-child td { border-bottom: none; }
+
+        tr.clickable {
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        tr.clickable:hover {
+            background: var(--card-hover);
+        }
+
+        tr.active {
+            background: rgba(16,185,129,0.08);
+            border-right: 3px solid var(--green);
+        }
+
+        .pii-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .pii-phone { background: var(--blue-bg); color: var(--blue); }
+        .pii-id { background: var(--red-bg); color: var(--red); }
+        .pii-name { background: var(--green-bg); color: var(--green); }
+        .pii-iban { background: var(--orange-bg); color: var(--orange); }
+        .pii-email { background: var(--blue-bg); color: var(--blue); }
+        .pii-medical { background: var(--red-bg); color: var(--red); }
+
+        .nca-badge {
+            display: inline-block;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 28px;
+            font-weight: 700;
+            font-size: 0.85em;
+        }
+
+        .nca-badge-4 { background: var(--red-bg); color: var(--red); }
+        .nca-badge-3 { background: var(--orange-bg); color: var(--orange); }
+        .nca-badge-2 { background: var(--blue-bg); color: var(--blue); }
+        .nca-badge-1 { background: var(--green-bg); color: var(--green); }
+
+        .risk-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-left: 8px;
+        }
+
+        .count-cell {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.9em;
+        }
+
+        /* Flow Map Panel */
+        .flow-panel {
+            display: none;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            animation: slideUp 0.3s ease;
+        }
+
+        .flow-panel.visible {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .flow-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .flow-header h3 {
+            font-size: 1.1em;
+        }
+
+        .flow-header .close-btn {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 6px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85em;
+        }
+
+        .flow-header .close-btn:hover {
+            background: var(--card-hover);
+            color: var(--text);
+        }
+
+        .flow-body {
+            padding: 32px;
+        }
+
+        /* Flow Diagram */
+        .flow-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+        }
+
+        .flow-node {
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 24px;
+            min-width: 260px;
+            text-align: center;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .flow-node:hover {
+            border-color: var(--teal);
+            transform: scale(1.02);
+        }
+
+        .flow-node .node-icon {
+            font-size: 1.6em;
+            margin-bottom: 8px;
+        }
+
+        .flow-node .node-title {
+            font-weight: 600;
+            font-size: 0.95em;
+            margin-bottom: 4px;
+        }
+
+        .flow-node .node-detail {
+            color: var(--text-muted);
+            font-size: 0.8em;
+        }
+
+        .flow-node .node-status {
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7em;
+            font-weight: 700;
+        }
+
+        .status-ok {
+            background: var(--green);
+            color: white;
+        }
+
+        .status-warn {
+            background: var(--orange);
+            color: white;
+        }
+
+        .status-danger {
+            background: var(--red);
+            color: white;
+        }
+
+        .flow-node.source { border-color: var(--teal); }
+        .flow-node.danger { border-color: var(--red); }
+        .flow-node.warn { border-color: var(--orange); }
+        .flow-node.ok { border-color: var(--green); }
+
+        /* Flow Arrow */
+        .flow-arrow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 4px 0;
+            color: var(--text-muted);
+        }
+
+        .flow-arrow .arrow-line {
+            width: 2px;
+            height: 24px;
+            background: var(--border);
+        }
+
+        .flow-arrow .arrow-label {
+            font-size: 0.72em;
+            padding: 2px 10px;
+            background: var(--card-hover);
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        .flow-arrow .arrow-head {
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 8px solid var(--border);
+        }
+
+        /* Branches */
+        .flow-branches {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            width: 100%;
+            position: relative;
+        }
+
+        .flow-branch {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+            flex: 1;
+            max-width: 280px;
+        }
+
+        .flow-branches::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 20%;
+            right: 20%;
+            height: 2px;
+            background: var(--border);
+        }
+
+        .branch-connector {
+            width: 2px;
+            height: 20px;
+            background: var(--border);
+        }
+
+        /* Info Cards in Flow */
+        .flow-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 28px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .flow-info-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+        }
+
+        .flow-info-card .info-label {
+            font-size: 0.75em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .flow-info-card .info-value {
+            font-size: 1em;
+            font-weight: 600;
+        }
+
+        .flow-info-card .info-detail {
+            font-size: 0.8em;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.75em;
+            font-weight: 600;
+            margin: 2px;
+        }
+
+        .tag-red { background: var(--red-bg); color: var(--red); }
+        .tag-green { background: var(--green-bg); color: var(--green); }
+        .tag-orange { background: var(--orange-bg); color: var(--orange); }
+        .tag-blue { background: var(--blue-bg); color: var(--blue); }
+
+        /* NCA Violations */
+        .violations {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .violations h4 {
+            font-size: 0.95em;
+            margin-bottom: 12px;
+            color: var(--orange);
+        }
+
+        .violation-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 10px 14px;
+            background: var(--bg);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 0.85em;
+        }
+
+        .violation-item .v-icon {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7em;
+        }
+
+        .violation-item .v-code {
+            color: var(--text-muted);
+            font-family: monospace;
+            font-size: 0.85em;
+        }
+
+        /* Hint overlay */
+        .click-hint {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-size: 0.95em;
+        }
+
+        .click-hint .hint-icon {
+            font-size: 2.5em;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .summary-row { grid-template-columns: repeat(2, 1fr); }
+            .flow-branches { flex-direction: column; align-items: center; }
+            .flow-branches::before { display: none; }
+            .flow-info-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo">حماية <span>Himaya</span></div>
+    <div class="breadcrumb">
+        <a href="#">لوحة التحكم</a> / <a href="#">اكتشاف البيانات</a> / خريطة تدفق البيانات
+    </div>
+</div>
+
+<div class="container">
+    <h1 class="page-title">🗺️ خريطة تدفق البيانات — قاعدة بيانات العملاء</h1>
+    <p class="page-subtitle">اضغط على أي عمود لعرض مسار البيانات الكامل — أين تُخزن، إلى أين تُرسل، ومن يصل إليها</p>
+
+    <!-- Summary Cards -->
+    <div class="summary-row">
+        <div class="summary-card">
+            <div class="label">إجمالي الأعمدة الحساسة</div>
+            <div class="value">8</div>
+            <div class="sub">من أصل 24 عمود</div>
+        </div>
+        <div class="summary-card">
+            <div class="label">مستوى NCA 4 — حرج</div>
+            <div class="value nca-4">2</div>
+            <div class="sub">بيانات طبية + بيومترية</div>
+        </div>
+        <div class="summary-card">
+            <div class="label">تدفقات خارجية</div>
+            <div class="value" style="color: var(--orange);">5</div>
+            <div class="sub">3 بدون تشفير</div>
+        </div>
+        <div class="summary-card">
+            <div class="label">انتهاكات NCA/PDPL</div>
+            <div class="value nca-4">7</div>
+            <div class="sub">4 حرجة، 3 متوسطة</div>
+        </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="table-section">
+        <div class="table-header">
+            <h3>📊 جدول <code style="color: var(--teal);">customers</code></h3>
+            <span class="db-badge">PostgreSQL — clients_db</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>العمود</th>
+                    <th>نوع PII</th>
+                    <th>مستوى NCA</th>
+                    <th>عدد السجلات</th>
+                    <th>التشفير</th>
+                    <th>تدفقات خارجية</th>
+                    <th>المخاطر</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="clickable" onclick="showFlow('phone')" id="row-phone">
+                    <td><strong>phone</strong></td>
+                    <td><span class="pii-badge pii-phone">📱 هاتف سعودي</span></td>
+                    <td><span class="nca-badge nca-badge-2">2</span></td>
+                    <td class="count-cell">12,400</td>
+                    <td><span class="tag tag-red">❌ لا</span></td>
+                    <td>3 تدفقات</td>
+                    <td><span class="tag tag-orange">متوسط</span></td>
+                </tr>
+                <tr class="clickable" onclick="showFlow('national_id')" id="row-national_id">
+                    <td><strong>national_id</strong></td>
+                    <td><span class="pii-badge pii-id">🪪 هوية وطنية</span></td>
+                    <td><span class="nca-badge nca-badge-3">3</span></td>
+                    <td class="count-cell">12,400</td>
+                    <td><span class="tag tag-red">❌ لا</span></td>
+                    <td>1 تدفق</td>
+                    <td><span class="tag tag-red">عالي</span></td>
+                </tr>
+                <tr class="clickable" onclick="showFlow('email')" id="row-email">
+                    <td><strong>email</strong></td>
+                    <td><span class="pii-badge pii-email">📧 بريد إلكتروني</span></td>
+                    <td><span class="nca-badge nca-badge-2">2</span></td>
+                    <td class="count-cell">11,890</td>
+                    <td><span class="tag tag-red">❌ لا</span></td>
+                    <td>2 تدفق</td>
+                    <td><span class="tag tag-orange">متوسط</span></td>
+                </tr>
+                <tr class="clickable" onclick="showFlow('full_name')" id="row-full_name">
+                    <td><strong>full_name</strong></td>
+                    <td><span class="pii-badge pii-name">👤 اسم عربي</span></td>
+                    <td><span class="nca-badge nca-badge-1">1</span></td>
+                    <td class="count-cell">12,400</td>
+                    <td><span class="tag tag-green">✅ نعم</span></td>
+                    <td>2 تدفق</td>
+                    <td><span class="tag tag-green">منخفض</span></td>
+                </tr>
+                <tr class="clickable" onclick="showFlow('iban')" id="row-iban">
+                    <td><strong>iban</strong></td>
+                    <td><span class="pii-badge pii-iban">🏦 IBAN سعودي</span></td>
+                    <td><span class="nca-badge nca-badge-3">3</span></td>
+                    <td class="count-cell">8,200</td>
+                    <td><span class="tag tag-green">✅ نعم</span></td>
+                    <td>1 تدفق</td>
+                    <td><span class="tag tag-orange">متوسط</span></td>
+                </tr>
+                <tr class="clickable" onclick="showFlow('diagnosis')" id="row-diagnosis">
+                    <td><strong>medical_notes</strong></td>
+                    <td><span class="pii-badge pii-medical">🏥 بيانات طبية</span></td>
+                    <td><span class="nca-badge nca-badge-4">4</span></td>
+                    <td class="count-cell">5,100</td>
+                    <td><span class="tag tag-red">❌ لا</span></td>
+                    <td>0</td>
+                    <td><span class="tag tag-red">حرج</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Flow Map Panel -->
+    <div class="flow-panel" id="flow-panel">
+        <!-- Content injected by JS -->
+    </div>
+
+    <div class="click-hint" id="click-hint">
+        <div class="hint-icon">👆</div>
+        اضغط على أي عمود في الجدول أعلاه لعرض خريطة تدفق البيانات الكاملة
+    </div>
+</div>
+
+<script>
+const flowData = {
+    phone: {
+        title: 'phone — رقم الهاتف السعودي (+966)',
+        piiType: 'هاتف سعودي',
+        ncaLevel: 2,
+        count: '12,400',
+        sourceNode: {
+            icon: '🗄️',
+            title: 'PostgreSQL — clients_db',
+            detail: 'جدول customers.phone',
+            status: 'warn',
+            statusText: '⚠',
+        },
+        branches: [
+            {
+                arrowLabel: 'API REST — غير مشفر',
+                node: {
+                    icon: '📱',
+                    title: 'خدمة الرسائل SMS',
+                    detail: 'Unifonic API — ترسل OTP',
+                    status: 'danger',
+                    statusText: '✕',
+                    class: 'danger',
+                },
+                arrowClass: 'danger',
+            },
+            {
+                arrowLabel: 'SELECT * — كل ليلة 2:00',
+                node: {
+                    icon: '💾',
+                    title: 'نسخ احتياطي يومي',
+                    detail: 'S3 bucket — غير مشفر',
+                    status: 'danger',
+                    statusText: '✕',
+                    class: 'danger',
+                },
+            },
+            {
+                arrowLabel: 'API مشفر — TLS 1.3',
+                node: {
+                    icon: '📊',
+                    title: 'لوحة تحكم المدير',
+                    detail: '4 مستخدمين لديهم صلاحية',
+                    status: 'ok',
+                    statusText: '✓',
+                    class: 'ok',
+                },
+            },
+        ],
+        infoCards: [
+            { label: 'التشفير أثناء التخزين', value: '❌ غير مفعل', detail: 'TDE غير مفعل في PostgreSQL', color: 'red' },
+            { label: 'التشفير أثناء النقل', value: '⚠️ جزئي', detail: 'TLS للوحة التحكم فقط، SMS API بدون تشفير', color: 'orange' },
+            { label: 'سجل الوصول', value: '❌ معطل', detail: 'pgAudit غير مفعل — لا يمكن تتبع من وصل للبيانات', color: 'red' },
+        ],
+        violations: [
+            { severity: 'danger', code: 'DCC 2-5-1', text: 'تشفير البيانات الشخصية أثناء التخزين — غير مطبق' },
+            { severity: 'warn', code: 'DCC 2-5-2', text: 'تشفير أثناء النقل — مطبق جزئياً (SMS API غير مشفر)' },
+            { severity: 'danger', code: 'ECC 2-8-1', text: 'النسخ الاحتياطية غير مشفرة — خطر تسرب البيانات' },
+            { severity: 'warn', code: 'PDPL المادة 19', text: 'نقل بيانات لطرف ثالث (Unifonic) — هل يوجد اتفاقية معالجة؟' },
+        ],
+    },
+    national_id: {
+        title: 'national_id — رقم الهوية الوطنية السعودية',
+        piiType: 'هوية وطنية',
+        ncaLevel: 3,
+        count: '12,400',
+        sourceNode: {
+            icon: '🗄️',
+            title: 'PostgreSQL — clients_db',
+            detail: 'جدول customers.national_id',
+            status: 'danger',
+            statusText: '✕',
+        },
+        branches: [
+            {
+                arrowLabel: 'API — للتحقق من الهوية',
+                node: {
+                    icon: '🏛️',
+                    title: 'نظام أبشر (Absher)',
+                    detail: 'تحقق من صحة الهوية — API رسمي',
+                    status: 'ok',
+                    statusText: '✓',
+                    class: 'ok',
+                },
+            },
+            {
+                arrowLabel: 'نسخ كامل — كل ليلة',
+                node: {
+                    icon: '💾',
+                    title: 'نسخ احتياطي',
+                    detail: 'يحتوي الهوية بالكامل — غير مشفر',
+                    status: 'danger',
+                    statusText: '✕',
+                    class: 'danger',
+                },
+            },
+        ],
+        infoCards: [
+            { label: 'التشفير أثناء التخزين', value: '❌ غير مفعل', detail: 'بيانات NCA مستوى 3 يجب تشفيرها', color: 'red' },
+            { label: 'عدد المستخدمين بصلاحية وصول', value: '12 مستخدم', detail: 'DCC يتطلب الحد الأدنى — اقتراح: 3 فقط', color: 'orange' },
+            { label: 'مدة الاحتفاظ', value: '∞ بدون حد', detail: 'لا توجد سياسة حذف — مخالفة PDPL', color: 'red' },
+        ],
+        violations: [
+            { severity: 'danger', code: 'DCC 2-3-1', text: 'بيانات مستوى NCA 3 بدون تصنيف رسمي' },
+            { severity: 'danger', code: 'DCC 2-5-1', text: 'لا يوجد تشفير للبيانات عالية الحساسية' },
+            { severity: 'danger', code: 'PDPL المادة 18', text: 'لا توجد سياسة احتفاظ — البيانات محفوظة إلى الأبد' },
+            { severity: 'warn', code: 'ECC 2-2-3', text: '12 مستخدم لديهم وصول — ينتهك مبدأ الحد الأدنى' },
+        ],
+    },
+    email: {
+        title: 'email — البريد الإلكتروني',
+        piiType: 'بريد إلكتروني',
+        ncaLevel: 2,
+        count: '11,890',
+        sourceNode: {
+            icon: '🗄️',
+            title: 'PostgreSQL — clients_db',
+            detail: 'جدول customers.email',
+            status: 'warn',
+            statusText: '⚠',
+        },
+        branches: [
+            {
+                arrowLabel: 'SMTP — TLS',
+                node: {
+                    icon: '📧',
+                    title: 'خدمة البريد Mailgun',
+                    detail: 'إشعارات + تسويق — TLS مفعل',
+                    status: 'ok',
+                    statusText: '✓',
+                    class: 'ok',
+                },
+            },
+            {
+                arrowLabel: 'Webhook — HTTPS',
+                node: {
+                    icon: '📈',
+                    title: 'تحليلات Mixpanel',
+                    detail: 'يُرسل البريد كمعرف — هل يوجد موافقة؟',
+                    status: 'warn',
+                    statusText: '⚠',
+                    class: 'warn',
+                },
+            },
+        ],
+        infoCards: [
+            { label: 'التشفير أثناء النقل', value: '✅ مفعل', detail: 'TLS 1.3 لجميع التدفقات', color: 'green' },
+            { label: 'أطراف ثالثة', value: '2 خدمات', detail: 'Mailgun (بريد) + Mixpanel (تحليلات)', color: 'orange' },
+            { label: 'الموافقة', value: '⚠️ جزئي', detail: 'Mixpanel يستقبل البريد بدون موافقة صريحة', color: 'orange' },
+        ],
+        violations: [
+            { severity: 'warn', code: 'PDPL المادة 10', text: 'إرسال البريد لـ Mixpanel قد يتطلب موافقة صريحة' },
+            { severity: 'warn', code: 'DCC 2-5-1', text: 'التشفير أثناء التخزين غير مفعل في قاعدة البيانات' },
+        ],
+    },
+    full_name: {
+        title: 'full_name — الاسم الكامل',
+        piiType: 'اسم شخصي',
+        ncaLevel: 1,
+        count: '12,400',
+        sourceNode: {
+            icon: '🗄️',
+            title: 'PostgreSQL — clients_db',
+            detail: 'جدول customers.full_name',
+            status: 'ok',
+            statusText: '✓',
+        },
+        branches: [
+            {
+                arrowLabel: 'API — HTTPS مشفر',
+                node: {
+                    icon: '📊',
+                    title: 'لوحة تحكم المدير',
+                    detail: '4 مستخدمين — صلاحيات محدودة',
+                    status: 'ok',
+                    statusText: '✓',
+                    class: 'ok',
+                },
+            },
+            {
+                arrowLabel: 'API — HTTPS مشفر',
+                node: {
+                    icon: '📱',
+                    title: 'تطبيق الجوال',
+                    detail: 'يعرض الاسم في الملف الشخصي',
+                    status: 'ok',
+                    statusText: '✓',
+                    class: 'ok',
+                },
+            },
+        ],
+        infoCards: [
+            { label: 'التشفير', value: '✅ مفعل', detail: 'مشفر أثناء التخزين والنقل', color: 'green' },
+            { label: 'الصلاحيات', value: '✅ محدودة', detail: '4 مستخدمين فقط — مبدأ الحد الأدنى مطبق', color: 'green' },
+            { label: 'المخاطر', value: 'منخفضة', detail: 'NCA مستوى 1 — حماية أساسية كافية', color: 'green' },
+        ],
+        violations: [],
+    },
+    iban: {
+        title: 'iban — رقم الحساب المصرفي الدولي (SA)',
+        piiType: 'IBAN سعودي',
+        ncaLevel: 3,
+        count: '8,200',
+        sourceNode: {
+            icon: '🗄️',
+            title: 'PostgreSQL — clients_db',
+            detail: 'جدول customers.iban — مشفر AES-256',
+            status: 'ok',
+            statusText: '✓',
+        },
+        branches: [
+            {
+                arrowLabel: 'API مشفر — مدفوعات',
+                node: {
+                    icon: '🏦',
+                    title: 'بوابة الدفع HyperPay',
+                    detail: 'PCI DSS متوافق — تحويلات الرواتب',
+                    status: 'ok',
+                    statusText: '✓',
+                    class: 'ok',
+                },
+            },
+        ],
+        infoCards: [
+            { label: 'التشفير أثناء التخزين', value: '✅ AES-256', detail: 'مشفر على مستوى العمود', color: 'green' },
+            { label: 'التشفير أثناء النقل', value: '✅ TLS 1.3', detail: 'مشفر بالكامل', color: 'green' },
+            { label: 'توافق الطرف الثالث', value: '✅ PCI DSS', detail: 'HyperPay متوافق مع معايير الدفع', color: 'green' },
+        ],
+        violations: [
+            { severity: 'warn', code: 'PDPL المادة 18', text: 'لا توجد سياسة احتفاظ محددة لبيانات IBAN' },
+        ],
+    },
+    diagnosis: {
+        title: 'medical_notes — ملاحظات طبية',
+        piiType: 'بيانات طبية',
+        ncaLevel: 4,
+        count: '5,100',
+        sourceNode: {
+            icon: '🗄️',
+            title: 'PostgreSQL — clients_db',
+            detail: 'جدول customers.medical_notes — نص مفتوح!',
+            status: 'danger',
+            statusText: '✕',
+        },
+        branches: [
+            {
+                arrowLabel: 'نسخ كامل — بدون تشفير',
+                node: {
+                    icon: '💾',
+                    title: 'نسخ احتياطي',
+                    detail: 'يومي — يحتوي بيانات طبية بالكامل',
+                    status: 'danger',
+                    statusText: '✕',
+                    class: 'danger',
+                },
+            },
+        ],
+        infoCards: [
+            { label: 'التشفير أثناء التخزين', value: '❌ نص مفتوح', detail: 'بيانات NCA 4 بدون أي تشفير — حرج', color: 'red' },
+            { label: 'عدد المستخدمين بصلاحية وصول', value: '12 مستخدم', detail: 'بما فيهم 5 ليسوا من الكادر الطبي!', color: 'red' },
+            { label: 'الموافقة', value: '❌ غير موثقة', detail: 'لا يوجد سجل موافقة لمعالجة البيانات الطبية', color: 'red' },
+        ],
+        violations: [
+            { severity: 'danger', code: 'DCC 2-3-1', text: 'بيانات NCA مستوى 4 بدون تصنيف أو حماية مناسبة' },
+            { severity: 'danger', code: 'DCC 2-5-1', text: 'بيانات طبية مخزنة كنص مفتوح — يجب تشفير فوري' },
+            { severity: 'danger', code: 'PDPL المادة 22', text: 'بيانات صحية تتطلب موافقة صريحة — غير موجودة' },
+            { severity: 'danger', code: 'ECC 2-2-3', text: '5 مستخدمين غير طبيين لديهم وصول — انتهاك صريح' },
+            { severity: 'warn', code: 'PDPL المادة 18', text: 'لا توجد سياسة حذف — البيانات الطبية محفوظة بدون حد' },
+        ],
+    },
+};
+
+function showFlow(column) {
+    const data = flowData[column];
+    if (!data) return;
+
+    document.getElementById('click-hint').style.display = 'none';
+
+    document.querySelectorAll('tr.clickable').forEach(r => r.classList.remove('active'));
+    document.getElementById('row-' + column).classList.add('active');
+
+    const panel = document.getElementById('flow-panel');
+
+    let branchesHTML = data.branches.map(b => `
+        <div class="flow-branch">
+            <div class="branch-connector"></div>
+            <div class="flow-arrow">
+                <div class="arrow-label">${b.arrowLabel}</div>
+                <div class="arrow-line"></div>
+                <div class="arrow-head"></div>
+            </div>
+            <div class="flow-node ${b.node.class || ''}">
+                <div class="node-status status-${b.node.status}">${b.node.statusText}</div>
+                <div class="node-icon">${b.node.icon}</div>
+                <div class="node-title">${b.node.title}</div>
+                <div class="node-detail">${b.node.detail}</div>
+            </div>
+        </div>
+    `).join('');
+
+    let infoHTML = data.infoCards.map(c => `
+        <div class="flow-info-card">
+            <div class="info-label">${c.label}</div>
+            <div class="info-value" style="color: var(--${c.color})">${c.value}</div>
+            <div class="info-detail">${c.detail}</div>
+        </div>
+    `).join('');
+
+    let violationsHTML = '';
+    if (data.violations.length > 0) {
+        let items = data.violations.map(v => `
+            <div class="violation-item">
+                <div class="v-icon status-${v.severity}">${v.severity === 'danger' ? '✕' : '⚠'}</div>
+                <div>
+                    <span class="v-code">${v.code}</span> — ${v.text}
+                </div>
+            </div>
+        `).join('');
+        violationsHTML = `
+            <div class="violations">
+                <h4>⚠️ انتهاكات NCA / PDPL (${data.violations.length})</h4>
+                ${items}
+            </div>
+        `;
+    } else {
+        violationsHTML = `
+            <div class="violations" style="border-top-color: var(--green);">
+                <h4 style="color: var(--green);">✅ لا توجد انتهاكات — هذا العمود متوافق</h4>
+            </div>
+        `;
+    }
+
+    panel.innerHTML = `
+        <div class="flow-header">
+            <h3>🗺️ خريطة تدفق البيانات — ${data.title}</h3>
+            <button class="close-btn" onclick="closeFlow()">✕ إغلاق</button>
+        </div>
+        <div class="flow-body">
+            <div class="flow-diagram">
+                <div class="flow-node source">
+                    <div class="node-status status-${data.sourceNode.status}">${data.sourceNode.statusText}</div>
+                    <div class="node-icon">${data.sourceNode.icon}</div>
+                    <div class="node-title">${data.sourceNode.title}</div>
+                    <div class="node-detail">${data.sourceNode.detail}</div>
+                </div>
+
+                <div class="flow-arrow">
+                    <div class="arrow-line"></div>
+                    <div class="arrow-label">يتدفق إلى ${data.branches.length} وجهات</div>
+                    <div class="arrow-line"></div>
+                    <div class="arrow-head"></div>
+                </div>
+
+                <div class="flow-branches">
+                    ${branchesHTML}
+                </div>
+            </div>
+
+            <div class="flow-info-grid">
+                ${infoHTML}
+            </div>
+
+            ${violationsHTML}
+        </div>
+    `;
+
+    panel.classList.add('visible');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closeFlow() {
+    document.getElementById('flow-panel').classList.remove('visible');
+    document.getElementById('click-hint').style.display = 'block';
+    document.querySelectorAll('tr.clickable').forEach(r => r.classList.remove('active'));
+}
+</script>
+
+</body>
+</html>

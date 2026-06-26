@@ -1,0 +1,41 @@
+from unittest.mock import AsyncMock
+
+import pytest
+
+from src.models import AuditFinding
+from src.remediation.engine import RemediationEngine
+
+
+@pytest.fixture
+def ssl_finding() -> AuditFinding:
+    return AuditFinding("encryption", "ssl_enabled", "fail", "critical", "SSL disabled", {"ssl": "off"}, ["ECC 2-3-2"])
+
+
+def test_propose_generates_plan(ssl_finding):
+    request = RemediationEngine(agent_id="agent-001").propose(ssl_finding)
+    assert request.status == "pending_approval"
+    assert request.remediation_type == "ENABLE_SSL"
+    assert len(request.steps) > 0
+    assert len(request.rollback_steps) > 0
+    assert request.risk_level == 1
+
+
+def test_propose_unknown_finding():
+    finding = AuditFinding("unknown", "unknown_check", "fail", "high", "Unknown issue", {}, [])
+    request = RemediationEngine(agent_id="agent-001").propose(finding)
+    assert request.remediation_type == "RECOMMENDATION_ONLY"
+    assert request.risk_level == 4
+
+
+def test_propose_has_expiry(ssl_finding):
+    request = RemediationEngine(agent_id="agent-001").propose(ssl_finding)
+    assert request.expires_at > request.created_at
+
+
+@pytest.mark.asyncio
+async def test_dry_run_validates_sql(ssl_finding):
+    connector = AsyncMock()
+    connector.execute_query.return_value = [{"result": "ok"}]
+    request = RemediationEngine(agent_id="agent-001").propose(ssl_finding)
+    result = await RemediationEngine(agent_id="agent-001").dry_run(request, connector)
+    assert "valid" in result.lower() or "ok" in result.lower()

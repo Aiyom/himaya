@@ -5,6 +5,8 @@ from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import setup_logging
 from app.core.middleware import SecurityHeadersMiddleware
+from app.agent_api.router import router as agent_router
+from app.modules.auth.router import router as auth_router
 
 
 def create_app() -> FastAPI:
@@ -29,6 +31,9 @@ def create_app() -> FastAPI:
     )
 
     register_exception_handlers(app)
+
+    app.include_router(auth_router)
+    app.include_router(agent_router)
 
     @app.get("/api/v1/health")
     async def health():

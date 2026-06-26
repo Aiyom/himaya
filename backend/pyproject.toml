@@ -10,6 +10,7 @@ dependencies = [
     "alembic>=1.13.0",
     "pydantic>=2.7.0",
     "pydantic-settings>=2.3.0",
+    "email-validator>=2.1.0",
     "argon2-cffi>=23.1.0",
     "pyjwt>=2.8.0",
     "cryptography>=42.0.0",
