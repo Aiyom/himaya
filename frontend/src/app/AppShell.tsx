@@ -1,10 +1,10 @@
-import { BarChart3, Database, FileText, ListChecks, LogOut, Settings } from 'lucide-react';
+import { BarChart3, Building2, Database, FileText, ListChecks, LogOut, Settings } from 'lucide-react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/auth/AuthProvider';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
-const links = [
+const clientLinks = [
   { to: '/', key: 'dashboard', icon: BarChart3 },
   { to: '/discovery', key: 'discovery', icon: Database },
   { to: '/policy', key: 'policy', icon: FileText },
@@ -15,6 +15,7 @@ const links = [
 export function AppShell() {
   const { t } = useTranslation();
   const { logout } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
 
   async function handleLogout() {
@@ -30,7 +31,10 @@ export function AppShell() {
           <div className="muted">{t('app.tagline')}</div>
         </div>
         <nav className="nav">
-          {links.map(({ to, key, icon: Icon }) => (
+          {(user?.role === 'platform_admin'
+            ? [{ to: '/admin', key: 'admin', icon: Building2 }]
+            : clientLinks
+          ).map(({ to, key, icon: Icon }) => (
             <NavLink key={key} to={to}>
               <Icon size={17} /> {t(`nav.${key}`)}
             </NavLink>

@@ -7,6 +7,7 @@ from app.core.logging import setup_logging
 from app.core.middleware import SecurityHeadersMiddleware
 from app.agent_api.router import router as agent_router
 from app.modules.auth.router import router as auth_router
+from app.modules.admin.router import router as admin_router
 from app.modules.dashboard.router import router as dashboard_router
 from app.modules.discovery.router import router as discovery_router
 from app.modules.policy.router import router as policy_router
@@ -37,6 +38,7 @@ def create_app() -> FastAPI:
     register_exception_handlers(app)
 
     app.include_router(auth_router)
+    app.include_router(admin_router)
     app.include_router(agent_router)
     app.include_router(dashboard_router)
     app.include_router(discovery_router)

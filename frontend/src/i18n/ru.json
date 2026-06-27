@@ -1,6 +1,6 @@
 {
   "app": { "name": "Himaya", "tagline": "Платформа соответствия PDPL" },
-  "nav": { "dashboard": "Обзор", "discovery": "Поиск данных", "policy": "Генератор политик", "ropa": "Реестр ROPA", "settings": "Настройки", "logout": "Выйти" },
+  "nav": { "dashboard": "Обзор", "admin": "Компании", "discovery": "Поиск данных", "policy": "Генератор политик", "ropa": "Реестр ROPA", "settings": "Настройки", "logout": "Выйти" },
   "auth": {
     "login": "Вход",
     "register": "Создание аккаунта",
@@ -32,5 +32,6 @@
   "policy": { "title": "Генератор политик", "generate": "Создать", "preview": "Предпросмотр", "download": "Скачать", "companyName": "Название компании", "sector": "Отрасль", "dataCategories": "Категории данных", "types": { "privacy": "Политика конфиденциальности", "consent": "Форма согласия", "retention": "Политика хранения", "incident": "Реагирование на инциденты", "employee": "Уведомление сотрудников" } },
   "ropa": { "title": "Реестр операций обработки", "newActivity": "Новая операция", "addActivity": "Добавить операцию", "name": "Операция", "purpose": "Цель", "legalBasis": "Правовое основание", "retention": "Срок хранения", "recipients": "Получатели", "dataCategories": "Категории данных", "save": "Сохранить" },
   "settings": { "title": "Настройки", "agentManagement": "Управление агентами", "profile": "Профиль" },
+  "admin": { "title": "Контроль компаний", "subtitle": "Сканирования, агенты и риски PDPL по клиентским средам", "summary": "Сводка платформы", "companies": "Компании", "scanned": "Проверено компаний", "activeAgents": "Активные агенты", "highRisk": "Высокий риск", "companyList": "Клиентские компании", "company": "Компания", "status": "Статус", "lastScan": "Последняя проверка", "agents": "Агенты", "findings": "Находки", "score": "Соответствие", "users": "Пользователи", "openCompany": "Открыть компанию", "companyReport": "Последний отчёт обнаружения данных", "noFindings": "В последнем сканировании персональные данные не обнаружены", "statuses": { "critical": "Критично", "attention": "Требует внимания", "clear": "Чисто", "not_scanned": "Не проверено" } },
   "common": { "loading": "Загрузка", "error": "Произошла ошибка", "empty": "Нет данных", "noData": "Нет данных", "refresh": "Обновить", "language": "Язык интерфейса" }
 }

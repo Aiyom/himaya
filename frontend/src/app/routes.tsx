@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react';
 import type { ReactNode } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '@/auth/AuthProvider';
 import { AppShell } from './AppShell';
 import { ProtectedRoute } from './ProtectedRoute';
 
@@ -11,9 +13,16 @@ const DiscoveryPage = lazy(() => import('@/modules/discovery/DiscoveryPage').the
 const PolicyPage = lazy(() => import('@/modules/policy/PolicyPage').then(({ PolicyPage }) => ({ default: PolicyPage })));
 const RopaPage = lazy(() => import('@/modules/ropa/RopaPage').then(({ RopaPage }) => ({ default: RopaPage })));
 const SettingsPage = lazy(() => import('@/modules/settings/SettingsPage').then(({ SettingsPage }) => ({ default: SettingsPage })));
+const AdminPage = lazy(() => import('@/modules/admin/AdminPage').then(({ AdminPage }) => ({ default: AdminPage })));
 
 function loadPage(element: ReactNode) {
   return <Suspense fallback={<div className="page-loading">جار التحميل</div>}>{element}</Suspense>;
+}
+
+function RoleLanding() {
+  const { user } = useAuth();
+  if (user?.role === 'platform_admin') return <Navigate to="/admin" replace />;
+  return loadPage(<DashboardPage />);
 }
 
 export const router = createBrowserRouter([
@@ -25,7 +34,8 @@ export const router = createBrowserRouter([
       {
         element: <AppShell />,
         children: [
-          { path: '/', element: loadPage(<DashboardPage />) },
+          { path: '/', element: <RoleLanding /> },
+          { path: '/admin', element: loadPage(<AdminPage />) },
           { path: '/discovery', element: loadPage(<DiscoveryPage />) },
           { path: '/policy', element: loadPage(<PolicyPage />) },
           { path: '/ropa', element: loadPage(<RopaPage />) },

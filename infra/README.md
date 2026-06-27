@@ -21,3 +21,19 @@ docker compose --env-file infra/.env -f infra/docker-compose.yml down
 ```
 
 To remove local database and Redis data as well, use `down -v` intentionally.
+
+## Platform administrator
+
+Create or rotate the internal administrator account after migrations have run:
+
+```bash
+docker compose --env-file infra/.env -f infra/docker-compose.yml exec backend \
+  python scripts/create_platform_admin.py \
+  --email admin@example.com \
+  --password 'replace-with-a-strong-password' \
+  --name 'Platform Administrator'
+```
+
+The command is idempotent. Platform administrators can access `/admin` and view
+aggregated client-company metadata. Client accounts cannot access these endpoints
+and remain restricted to their own tenant.

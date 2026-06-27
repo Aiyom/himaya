@@ -15,6 +15,7 @@ class Tenant(PublicBase):
     name: Mapped[str] = mapped_column(String(255))
     schema_name: Mapped[str] = mapped_column(String(63), unique=True, index=True)
     is_active: Mapped[bool] = mapped_column(default=True)
+    is_internal: Mapped[bool] = mapped_column(default=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

@@ -1,6 +1,6 @@
 {
   "app": { "name": "Himaya", "tagline": "PDPL Compliance Platform" },
-  "nav": { "dashboard": "Dashboard", "discovery": "Data Discovery", "policy": "Policy Generator", "ropa": "ROPA Registry", "settings": "Settings", "logout": "Logout" },
+  "nav": { "dashboard": "Dashboard", "admin": "Companies", "discovery": "Data Discovery", "policy": "Policy Generator", "ropa": "ROPA Registry", "settings": "Settings", "logout": "Logout" },
   "auth": {
     "login": "Login",
     "register": "Create account",
@@ -32,5 +32,6 @@
   "policy": { "title": "Policy Generator", "generate": "Generate", "preview": "Preview", "download": "Download", "companyName": "Company name", "sector": "Sector", "dataCategories": "Data categories", "types": { "privacy": "Privacy Policy", "consent": "Consent Form", "retention": "Retention Policy", "incident": "Incident Response", "employee": "Employee Notice" } },
   "ropa": { "title": "Processing Activities Registry", "newActivity": "New activity", "addActivity": "Add activity", "name": "Activity", "purpose": "Purpose", "legalBasis": "Legal basis", "retention": "Retention", "recipients": "Recipients", "dataCategories": "Data categories", "save": "Save" },
   "settings": { "title": "Settings", "agentManagement": "Agent management", "profile": "Profile" },
+  "admin": { "title": "Company oversight", "subtitle": "Scans, agents and PDPL risk across client environments", "summary": "Platform summary", "companies": "Companies", "scanned": "Scanned companies", "activeAgents": "Active agents", "highRisk": "High risk", "companyList": "Client companies", "company": "Company", "status": "Status", "lastScan": "Last scan", "agents": "Agents", "findings": "Findings", "score": "Compliance", "users": "Users", "openCompany": "Open company", "companyReport": "Latest data discovery report", "noFindings": "No personal data findings in the latest scan", "statuses": { "critical": "Critical", "attention": "Attention", "clear": "Clear", "not_scanned": "Not scanned" } },
   "common": { "loading": "Loading", "error": "Something went wrong", "empty": "No data", "noData": "No data", "refresh": "Refresh", "language": "Interface language" }
 }
