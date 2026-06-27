@@ -25,6 +25,7 @@ async def test_security_headers_present():
     assert resp.headers["X-XSS-Protection"] == "1; mode=block"
     assert "Content-Security-Policy" in resp.headers
     assert resp.headers["Referrer-Policy"] == "strict-origin-when-cross-origin"
+    assert "max-age=" in resp.headers["Strict-Transport-Security"]
 
 
 @pytest.mark.asyncio

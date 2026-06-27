@@ -1,4 +1,39 @@
-from app.modules.audit.service import build_audit_entry
+import pytest
+from unittest.mock import AsyncMock, MagicMock
+
+from app.modules.audit.service import build_audit_entry, log_audit
+
+
+@pytest.mark.asyncio
+async def test_log_audit_adds_entry_to_session():
+    session = AsyncMock()
+    await log_audit(session, "user-1", "login", "user", "10.0.0.1")
+    session.add.assert_called_once()
+    entry = session.add.call_args[0][0]
+    assert entry.user_id == "user-1"
+    assert entry.action == "login"
+    assert entry.resource_type == "user"
+    assert entry.ip_address == "10.0.0.1"
+    session.flush.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_log_audit_strips_sensitive_from_details():
+    session = AsyncMock()
+    await log_audit(
+        session, "user-1", "login", "user", "10.0.0.1",
+        details={"password": "secret", "email": "a@b.com"},
+    )
+    entry = session.add.call_args[0][0]
+    assert "password" not in entry.details
+    assert entry.details["email"] == "a@b.com"
+
+
+@pytest.mark.asyncio
+async def test_log_audit_swallows_db_errors():
+    session = AsyncMock()
+    session.flush.side_effect = Exception("DB down")
+    await log_audit(session, "user-1", "login", "user", "10.0.0.1")
 
 
 def test_build_audit_entry():

@@ -28,6 +28,11 @@ class NotFoundError(AppError):
         super().__init__(message=message, code="NOT_FOUND", status_code=404)
 
 
+class RateLimitError(AppError):
+    def __init__(self, message: str = "Too many requests"):
+        super().__init__(message=message, code="RATE_LIMIT_EXCEEDED", status_code=429)
+
+
 class ValidationError(AppError):
     def __init__(self, message: str = "Validation failed"):
         super().__init__(message=message, code="VALIDATION_ERROR", status_code=422)

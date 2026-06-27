@@ -39,6 +39,10 @@ class Settings(BaseSettings):
 
     CORS_ALLOWED_ORIGINS: list[str] = []
 
+    VLLM_BASE_URL: str = "http://localhost:8001/v1"
+    VLLM_MODEL: str = "inception-mbzuai/jais-13b-chat"
+    VLLM_TIMEOUT: int = 120
+
     ENVIRONMENT: str = "production"
     DEBUG: bool = False
 

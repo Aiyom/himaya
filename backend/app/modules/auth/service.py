@@ -1,9 +1,11 @@
+import secrets
 from datetime import UTC, datetime, timedelta
 import uuid
 import pyotp
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.exceptions import AuthenticationError, ValidationError
+from app.core.redis import get_redis
 from app.core.security import create_access_token, create_refresh_token, hash_password, verify_password
 from app.modules.auth.models import User
 from app.modules.auth.schemas import UserRegisterRequest
@@ -64,3 +66,46 @@ def create_tokens_for_user(user: User, tenant_schema: str) -> dict:
     access_token = create_access_token(user_id=str(user.id), tenant_schema=tenant_schema, role=user.role)
     refresh_token = create_refresh_token(user_id=str(user.id))
     return {"access_token": access_token, "refresh_token": refresh_token}
+
+
+RESET_TOKEN_TTL = 1800  # 30 minutes
+
+
+async def create_password_reset_token(session: AsyncSession, email: str) -> str | None:
+    result = await session.execute(select(User).where(User.email == email.lower(), User.is_active.is_(True)))
+    user = result.scalar_one_or_none()
+    if user is None:
+        return None
+    token = secrets.token_urlsafe(32)
+    redis = get_redis()
+    await redis.setex(f"pw_reset:{token}", RESET_TOKEN_TTL, str(user.id))
+    return token
+
+
+async def reset_password_with_token(session: AsyncSession, token: str, new_password: str) -> None:
+    validate_password_strength(new_password)
+    redis = get_redis()
+    user_id = await redis.get(f"pw_reset:{token}")
+    if user_id is None:
+        raise AuthenticationError("Invalid or expired reset token")
+    result = await session.execute(select(User).where(User.id == uuid.UUID(user_id), User.is_active.is_(True)))
+    user = result.scalar_one_or_none()
+    if user is None:
+        raise AuthenticationError("User not found")
+    user.password_hash = hash_password(new_password)
+    user.failed_login_attempts = 0
+    user.locked_until = None
+    await session.flush()
+    await redis.delete(f"pw_reset:{token}")
+
+
+async def change_password(session: AsyncSession, user_id: str, current_password: str, new_password: str) -> None:
+    validate_password_strength(new_password)
+    result = await session.execute(select(User).where(User.id == uuid.UUID(user_id), User.is_active.is_(True)))
+    user = result.scalar_one_or_none()
+    if user is None:
+        raise AuthenticationError("User not found")
+    if not verify_password(current_password, user.password_hash):
+        raise AuthenticationError("Current password is incorrect")
+    user.password_hash = hash_password(new_password)
+    await session.flush()
