@@ -1,16 +1,20 @@
-import { Alert, Badge, Button, Group, Loader, Progress, Text, Title, Tooltip } from '@mantine/core';
-import { Eye, RefreshCw } from 'lucide-react';
+import { Alert, Badge, Button, Loader, Text, Title, Tooltip } from '@mantine/core';
+import { Activity, Building2, Database, RefreshCw, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router-dom';
+import { api } from '@/api/client';
 import { useAuth } from '@/auth/AuthProvider';
 import { useApiQuery } from '@/hooks/useApi';
+import { SecurityCommandCenter } from '@/modules/security/SecurityCommandCenter';
+import type { Remediation, SecuritySnapshot } from '@/modules/security/types';
 
 type CompanyStatus = 'critical' | 'attention' | 'clear' | 'not_scanned';
 
 type CompanySummary = {
   id: string;
   name: string;
+  schema_name: string;
   is_active: boolean;
   users_count: number;
   agents_count: number;
@@ -19,8 +23,8 @@ type CompanySummary = {
   last_scan_at: string | null;
   findings_count: number;
   high_risk_findings: number;
-  affected_tables: number;
-  matched_values: number;
+  pii_findings_count: number;
+  pending_remediations: number;
   compliance_score: number | null;
   status: CompanyStatus;
 };
@@ -36,25 +40,12 @@ type AdminOverview = {
   companies: CompanySummary[];
 };
 
-type Finding = {
-  table_name: string;
-  column_name: string;
-  pii_type: string;
-  count: number;
-  nca_level: number;
-  confidence: number;
-};
-
 type CompanyDetail = {
   company: CompanySummary;
-  discovery: {
-    scan_id: string | null;
-    findings_count: number;
-    tables: Array<{ table_name: string; findings: Finding[] }>;
-  };
+  security: SecuritySnapshot;
 };
 
-const statusColors: Record<CompanyStatus, string> = {
+const statusColor: Record<CompanyStatus, string> = {
   critical: 'red',
   attention: 'yellow',
   clear: 'green',
@@ -62,14 +53,16 @@ const statusColors: Record<CompanyStatus, string> = {
 };
 
 export function AdminPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(null);
+  const [actionId, setActionId] = useState<string | null>(null);
   const overview = useApiQuery<AdminOverview>(['admin-overview'], '/api/v1/admin/overview');
+  const activeCompanyId = selectedCompanyId ?? overview.data?.companies[0]?.id ?? null;
   const detail = useApiQuery<CompanyDetail>(
-    ['admin-company', selectedCompanyId ?? 'none'],
-    `/api/v1/admin/companies/${selectedCompanyId ?? 'none'}`,
-    { enabled: selectedCompanyId !== null },
+    ['admin-company', activeCompanyId ?? 'none'],
+    `/api/v1/admin/companies/${activeCompanyId ?? 'none'}`,
+    { enabled: activeCompanyId !== null },
   );
 
   if (user?.role !== 'platform_admin') return <Navigate to="/" replace />;
@@ -77,116 +70,84 @@ export function AdminPage() {
   if (overview.isError || !overview.data) return <Alert color="red">{t('common.error')}</Alert>;
 
   const { totals, companies } = overview.data;
-  const locale = i18n.resolvedLanguage === 'ar' ? 'ar-SA' : i18n.resolvedLanguage === 'ru' ? 'ru-RU' : 'en-US';
+
+  async function handleDecision(item: Remediation, decision: 'approve' | 'reject') {
+    setActionId(item.id);
+    try {
+      await api.post(`/api/v1/admin/remediations/${item.id}/${decision}`);
+      await Promise.all([detail.refetch(), overview.refetch()]);
+    } finally {
+      setActionId(null);
+    }
+  }
 
   return (
-    <div>
-      <div className="toolbar">
+    <div className="admin-console">
+      <header className="console-header animate-in">
         <div>
+          <div className="console-eyebrow"><Building2 size={15} /> {t('admin.platformConsole')}</div>
           <Title order={1}>{t('admin.title')}</Title>
           <Text c="dimmed">{t('admin.subtitle')}</Text>
         </div>
-        <Button
-          variant="default"
-          leftSection={<RefreshCw size={16} />}
-          loading={overview.isFetching}
-          onClick={() => void overview.refetch()}
-        >
-          {t('common.refresh')}
-        </Button>
-      </div>
+        <Tooltip label={t('common.refresh')}>
+          <Button className="icon-action" variant="default" loading={overview.isFetching} aria-label={t('common.refresh')} onClick={() => void overview.refetch()}>
+            <RefreshCw size={18} />
+          </Button>
+        </Tooltip>
+      </header>
 
-      <section className="grid stats" aria-label={t('admin.summary')}>
-        <div className="card"><Text c="dimmed">{t('admin.companies')}</Text><div className="stat-value">{totals.companies}</div></div>
-        <div className="card"><Text c="dimmed">{t('admin.scanned')}</Text><div className="stat-value">{totals.scanned_companies}</div></div>
-        <div className="card"><Text c="dimmed">{t('admin.activeAgents')}</Text><div className="stat-value">{totals.active_agents}</div></div>
-        <div className="card"><Text c="dimmed">{t('admin.highRisk')}</Text><div className="stat-value danger-value">{totals.high_risk_findings}</div></div>
+      <section className="platform-metrics animate-in delay-1" aria-label={t('admin.summary')}>
+        <PlatformMetric icon={Building2} label={t('admin.companies')} value={totals.companies} tone="ink" />
+        <PlatformMetric icon={Activity} label={t('admin.activeAgents')} value={totals.active_agents} tone="good" />
+        <PlatformMetric icon={Database} label={t('admin.scanned')} value={totals.scanned_companies} tone="cyan" />
+        <PlatformMetric icon={TriangleAlert} label={t('admin.highRisk')} value={totals.high_risk_findings} tone="danger" />
       </section>
 
-      <section className="admin-section">
-        <Title order={2}>{t('admin.companyList')}</Title>
-        <div className="table-scroll">
-          <table className="table admin-table">
-            <thead>
-              <tr>
-                <th>{t('admin.company')}</th>
-                <th>{t('admin.status')}</th>
-                <th>{t('admin.lastScan')}</th>
-                <th>{t('admin.agents')}</th>
-                <th>{t('admin.findings')}</th>
-                <th>{t('admin.highRisk')}</th>
-                <th>{t('admin.score')}</th>
-                <th aria-label={t('admin.openCompany')} />
-              </tr>
-            </thead>
-            <tbody>
-              {companies.map((company) => (
-                <tr key={company.id} className={selectedCompanyId === company.id ? 'selected-row' : undefined}>
-                  <td><strong>{company.name}</strong><Text size="xs" c="dimmed">{t('admin.users')}: {company.users_count}</Text></td>
-                  <td><Badge color={statusColors[company.status]} variant="light">{t(`admin.statuses.${company.status}`)}</Badge></td>
-                  <td>{company.last_scan_at ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(company.last_scan_at)) : '—'}</td>
-                  <td>{company.active_agents}/{company.agents_count}</td>
-                  <td>{company.findings_count}</td>
-                  <td>{company.high_risk_findings}</td>
-                  <td className="score-cell">
-                    {company.compliance_score === null ? '—' : (
-                      <><Progress value={company.compliance_score} color={company.high_risk_findings ? 'red' : 'green'} size="sm" /><Text size="xs">{company.compliance_score}%</Text></>
-                    )}
-                  </td>
-                  <td>
-                    <Tooltip label={t('admin.openCompany')}>
-                      <Button
-                        variant="subtle"
-                        size="compact-sm"
-                        aria-label={`${t('admin.openCompany')}: ${company.name}`}
-                        onClick={() => setSelectedCompanyId(company.id)}
-                      >
-                        <Eye size={17} />
-                      </Button>
-                    </Tooltip>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <section className="portfolio-section animate-in delay-2">
+        <div className="section-heading">
+          <div><Text className="section-kicker">{t('admin.portfolio')}</Text><Title order={2}>{t('admin.companyList')}</Title></div>
+          <Text size="sm" c="dimmed">{totals.findings} {t('admin.findings').toLowerCase()}</Text>
+        </div>
+        <div className="company-portfolio">
+          {companies.map((company) => {
+            const score = company.compliance_score ?? 0;
+            const selected = activeCompanyId === company.id;
+            return (
+              <button type="button" className={`company-tile ${selected ? 'selected' : ''}`} key={company.id} onClick={() => setSelectedCompanyId(company.id)}>
+                <div className="company-tile-head">
+                  <div><strong>{company.name}</strong><span>{company.active_agents}/{company.agents_count} {t('admin.agents').toLowerCase()}</span></div>
+                  <Badge color={statusColor[company.status]} variant="light">{t(`admin.statuses.${company.status}`)}</Badge>
+                </div>
+                <div className="company-score-row">
+                  <div className={`mini-score ${score < 50 ? 'danger' : score < 75 ? 'watch' : 'good'}`} style={{ '--score': `${score * 3.6}deg` } as React.CSSProperties}><span>{score}%</span></div>
+                  <div className="company-signals">
+                    <span><b>{company.high_risk_findings}</b>{t('admin.highRisk')}</span>
+                    <span><b>{company.pending_remediations ?? 0}</b>{t('security.pending')}</span>
+                  </div>
+                  <ShieldCheck size={20} className="tile-arrow" />
+                </div>
+              </button>
+            );
+          })}
         </div>
       </section>
 
-      {selectedCompanyId && (
-        <section className="admin-section" aria-live="polite">
-          {detail.isLoading && <div className="page-loading"><Loader /></div>}
-          {detail.isError && <Alert color="red">{t('common.error')}</Alert>}
-          {detail.data && (
-            <>
-              <Group justify="space-between" mb="md">
-                <div>
-                  <Title order={2}>{detail.data.company.name}</Title>
-                  <Text c="dimmed">{t('admin.companyReport')}</Text>
-                </div>
-                <Badge color={statusColors[detail.data.company.status]} size="lg" variant="light">
-                  {t(`admin.statuses.${detail.data.company.status}`)}
-                </Badge>
-              </Group>
-              {detail.data.discovery.tables.length === 0 ? (
-                <Alert color="green">{t('admin.noFindings')}</Alert>
-              ) : (
-                <div className="table-scroll">
-                  <table className="table">
-                    <thead><tr><th>{t('discovery.tables')}</th><th>{t('discovery.columns')}</th><th>{t('discovery.piiType')}</th><th>{t('discovery.rowCount')}</th><th>{t('discovery.ncaLevel')}</th><th>{t('discovery.confidence')}</th></tr></thead>
-                    <tbody>
-                      {detail.data.discovery.tables.flatMap((table) => table.findings.map((finding) => (
-                        <tr key={`${table.table_name}-${finding.column_name}-${finding.pii_type}`}>
-                          <td>{table.table_name}</td><td>{finding.column_name}</td><td>{finding.pii_type}</td><td>{finding.count}</td><td><Badge color={finding.nca_level >= 3 ? 'red' : 'blue'}>NCA {finding.nca_level}</Badge></td><td>{Math.round(finding.confidence * 100)}%</td>
-                        </tr>
-                      )))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </>
-          )}
-        </section>
-      )}
+      <section className="company-detail-shell" aria-live="polite">
+        {detail.isLoading && <div className="page-loading"><Loader /></div>}
+        {detail.isError && <Alert color="red">{t('common.error')}</Alert>}
+        {detail.data && (
+          <SecurityCommandCenter
+            snapshot={detail.data.security}
+            canManageRemediation
+            actionId={actionId}
+            onDecision={handleDecision}
+          />
+        )}
+      </section>
     </div>
   );
+}
+
+function PlatformMetric({ icon: Icon, label, value, tone }: { icon: typeof Building2; label: string; value: number; tone: string }) {
+  return <div className={`platform-metric metric-${tone}`}><Icon size={19} /><div><span>{label}</span><strong>{value}</strong></div></div>;
 }
