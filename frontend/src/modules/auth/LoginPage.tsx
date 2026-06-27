@@ -92,6 +92,11 @@ export function LoginPage() {
             </form>
           )}
           <Text ta="center" mt="md" size="sm">
+            <Text component={Link} to="/forgot-password" c="dimmed" inherit>
+              {t('auth.forgotPassword')}
+            </Text>
+          </Text>
+          <Text ta="center" mt="xs" size="sm">
             <Text component={Link} to="/register" c="himayaGreen" inherit>
               {t('auth.noAccount')}
             </Text>

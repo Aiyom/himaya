@@ -1,6 +1,6 @@
 {
   "app": { "name": "Himaya", "tagline": "Платформа соответствия PDPL" },
-  "nav": { "dashboard": "Обзор", "admin": "Компании", "discovery": "Поиск данных", "policy": "Генератор политик", "ropa": "Реестр ROPA", "settings": "Настройки", "logout": "Выйти" },
+  "nav": { "dashboard": "Обзор", "admin": "Компании", "discovery": "Поиск данных", "policy": "Генератор политик", "ropa": "Реестр ROPA", "agents": "Агенты", "settings": "Настройки", "logout": "Выйти" },
   "auth": {
     "login": "Вход",
     "register": "Создание аккаунта",
@@ -14,6 +14,16 @@
     "noAccount": "Нет аккаунта? Создать",
     "hasAccount": "Уже есть аккаунт? Войти",
     "mfa": { "title": "Введите код подтверждения", "code": "Код подтверждения", "verify": "Подтвердить" },
+    "forgotPassword": "Забыли пароль",
+    "forgotPasswordHint": "Введите email и мы отправим ссылку для сброса пароля",
+    "sendResetLink": "Отправить ссылку",
+    "resetEmailSent": "Если этот email зарегистрирован, ссылка для сброса пароля будет отправлена",
+    "backToLogin": "Вернуться к входу",
+    "resetPassword": "Сброс пароля",
+    "newPassword": "Новый пароль",
+    "confirmNewPassword": "Подтвердите новый пароль",
+    "resetPasswordButton": "Установить пароль",
+    "passwordResetSuccess": "Пароль успешно установлен. Теперь вы можете войти",
     "errors": {
       "invalidEmail": "Введите корректный адрес электронной почты",
       "passwordRequired": "Введите пароль",
@@ -24,14 +34,17 @@
       "nameRequired": "Введите имя",
       "weakPassword": "Пароль должен содержать не менее 12 символов",
       "passwordMismatch": "Пароли не совпадают",
-      "registerFailed": "Не удалось создать аккаунт"
+      "registerFailed": "Не удалось создать аккаунт",
+      "resetFailed": "Не удалось сбросить пароль. Возможно, ссылка устарела",
+      "invalidResetLink": "Недействительная ссылка для сброса"
     }
   },
   "dashboard": { "title": "Обзор", "totalScans": "Всего сканирований", "piiFound": "Персональные данные", "complianceScore": "Уровень соответствия", "agents": "Агенты", "highRisk": "Высокий риск" },
   "discovery": { "title": "Поиск персональных данных", "heatmap": "Карта данных", "scanResults": "Результаты сканирования", "tables": "Таблицы", "columns": "Столбцы", "piiType": "Тип PII", "confidence": "Достоверность", "ncaLevel": "Уровень NCA", "rowCount": "Строки", "noScans": "Результатов сканирования пока нет" },
-  "policy": { "title": "Генератор политик", "generate": "Создать", "preview": "Предпросмотр", "download": "Скачать", "companyName": "Название компании", "sector": "Отрасль", "dataCategories": "Категории данных", "types": { "privacy": "Политика конфиденциальности", "consent": "Форма согласия", "retention": "Политика хранения", "incident": "Реагирование на инциденты", "employee": "Уведомление сотрудников" } },
-  "ropa": { "title": "Реестр операций обработки", "newActivity": "Новая операция", "addActivity": "Добавить операцию", "name": "Операция", "purpose": "Цель", "legalBasis": "Правовое основание", "retention": "Срок хранения", "recipients": "Получатели", "dataCategories": "Категории данных", "save": "Сохранить" },
-  "settings": { "title": "Настройки", "agentManagement": "Управление агентами", "profile": "Профиль" },
+  "policy": { "title": "Генератор политик", "generate": "Создать", "preview": "Предпросмотр", "download": "Скачать", "downloadDocx": "Скачать Word", "downloadTxt": "Скачать текст", "companyName": "Название компании", "sector": "Отрасль", "dataCategories": "Категории данных", "history": "Предыдущие политики", "sourceJais": "Jais AI", "sourceTemplate": "Шаблон", "types": { "privacy": "Политика конфиденциальности", "consent": "Форма согласия", "retention": "Политика хранения", "incident": "Реагирование на инциденты", "employee": "Уведомление сотрудников" } },
+  "ropa": { "title": "Реестр операций обработки", "newActivity": "Новая операция", "editActivity": "Редактирование операции", "addActivity": "Добавить операцию", "name": "Операция", "purpose": "Цель", "legalBasis": "Правовое основание", "retention": "Срок хранения", "recipients": "Получатели", "dataCategories": "Категории данных", "addCategory": "Добавить категорию...", "addRecipient": "Добавить получателя...", "save": "Сохранить", "update": "Обновить", "edit": "Редактировать", "delete": "Удалить", "cancel": "Отмена", "confirmDelete": "Подтверждение удаления", "deleteWarning": "Удалить операцию \"{{name}}\"? Это действие необратимо.", "exportCsv": "Экспорт CSV" },
+  "agents": { "title": "Управление агентами", "createAgent": "Создать агента", "agentName": "Имя агента", "create": "Создать", "apiKeyWarning": "Сохраните ключ API — он больше не будет показан", "apiKey": "Ключ API", "revoke": "Отозвать", "status": "Статус", "active": "Активен", "revoked": "Отозван", "lastUsed": "Последнее использование", "lastHeartbeat": "Последний пульс", "created": "Создан", "name": "Имя", "noAgents": "Агентов пока нет", "never": "Не использовался" },
+  "settings": { "title": "Настройки", "agentManagement": "Управление агентами", "profile": "Профиль", "changePassword": "Изменить пароль", "currentPassword": "Текущий пароль", "newPassword": "Новый пароль", "confirmNewPassword": "Подтвердите новый пароль", "passwordChanged": "Пароль изменён", "mfa": "Двухфакторная аутентификация", "mfaEnabled": "2FA включена", "mfaDisabled": "2FA отключена", "enableMfa": "Включить", "disableMfa": "Отключить", "setupMfa": "Настройка 2FA", "scanQr": "Отсканируйте QR-код приложением для аутентификации", "enterCode": "Введите код из приложения", "confirm": "Подтвердить", "save": "Сохранить", "email": "Почта", "fullName": "Полное имя", "role": "Роль" },
   "admin": { "title": "Контроль компаний", "subtitle": "Живое состояние защиты всех клиентских сред", "platformConsole": "Центр управления", "portfolio": "Портфель безопасности", "summary": "Сводка платформы", "companies": "Компании", "scanned": "Проверено компаний", "activeAgents": "Активные агенты", "highRisk": "Высокий риск", "companyList": "Клиентские компании", "company": "Компания", "status": "Статус", "lastScan": "Последняя проверка", "agents": "Агенты", "findings": "Находки", "score": "Соответствие", "users": "Пользователи", "openCompany": "Открыть компанию", "companyReport": "Последний отчёт обнаружения данных", "noFindings": "В последнем сканировании персональные данные не обнаружены", "statuses": { "critical": "Критично", "attention": "Требует внимания", "clear": "Чисто", "not_scanned": "Не проверено" } },
   "security": { "posture": "Уровень защиты", "live": "Защита активна", "offline": "Агент не в сети", "commandSubtitle": "Непрерывный контроль, сигналы риска и готовность исправлений", "controlsChecked": "Проверено контролей: {{count}}", "critical": "Критические риски", "failed": "Не пройдено", "pending": "Ожидают решения", "rules": "Правила детекции", "frameworks": "Регуляторное покрытие", "complianceMap": "Карта соответствия", "passed": "пройдено", "manual": "вручную", "trajectory": "Динамика защиты", "scoreHistory": "История оценки", "telemetry": "Телеметрия", "agentPulse": "Пульс агента", "databaseReachable": "База доступна", "databaseDown": "База недоступна", "queryActive": "Мониторинг запросов активен", "queryLimited": "Мониторинг запросов ограничен", "intelligence": "Аналитика безопасности", "findingsAndActions": "Проверки и действия", "risks": "Риски", "all": "Все проверки", "remediation": "Исправления", "events": "События", "noDryRun": "Без dry-run", "reject": "Отклонить", "approve": "Подтвердить", "noEvents": "Аномальная активность не обнаружена", "clientWorkspace": "Защищённая среда", "clientSubtitle": "Текущее состояние PDPL и инфраструктуры вашей организации", "severity": { "critical": "Критично", "high": "Высокий", "warning": "Внимание", "info": "Информация" }, "remediationStatus": { "pending_approval": "Ожидает решения", "approved": "Подтверждено", "rejected": "Отклонено", "success": "Выполнено", "rolled_back": "Откачено", "expired": "Просрочено" } },
   "common": { "loading": "Загрузка", "error": "Произошла ошибка", "empty": "Нет данных", "noData": "Нет данных", "refresh": "Обновить", "language": "Язык интерфейса" }

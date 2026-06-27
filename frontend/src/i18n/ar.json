@@ -1,6 +1,6 @@
 {
   "app": { "name": "حماية", "tagline": "منصة الامتثال لنظام حماية البيانات الشخصية" },
-  "nav": { "dashboard": "لوحة المعلومات", "admin": "الشركات", "discovery": "اكتشاف البيانات", "policy": "مولد السياسات", "ropa": "سجل الأنشطة", "settings": "الإعدادات", "logout": "تسجيل الخروج" },
+  "nav": { "dashboard": "لوحة المعلومات", "admin": "الشركات", "discovery": "اكتشاف البيانات", "policy": "مولد السياسات", "ropa": "سجل الأنشطة", "agents": "الوكلاء", "settings": "الإعدادات", "logout": "تسجيل الخروج" },
   "auth": {
     "login": "تسجيل الدخول",
     "register": "إنشاء حساب",
@@ -14,6 +14,16 @@
     "noAccount": "ليس لديك حساب؟",
     "hasAccount": "لديك حساب بالفعل؟",
     "mfa": { "title": "أدخل رمز التحقق", "code": "رمز التحقق", "verify": "تحقق" },
+    "forgotPassword": "نسيت كلمة المرور",
+    "forgotPasswordHint": "أدخل بريدك الإلكتروني وسنرسل لك رابط إعادة تعيين كلمة المرور",
+    "sendResetLink": "إرسال رابط الإعادة",
+    "resetEmailSent": "إذا كان هذا البريد مسجلاً لدينا، فسيتم إرسال رابط إعادة تعيين كلمة المرور",
+    "backToLogin": "العودة لتسجيل الدخول",
+    "resetPassword": "إعادة تعيين كلمة المرور",
+    "newPassword": "كلمة المرور الجديدة",
+    "confirmNewPassword": "تأكيد كلمة المرور الجديدة",
+    "resetPasswordButton": "تعيين كلمة المرور",
+    "passwordResetSuccess": "تم تعيين كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول",
     "errors": {
       "invalidEmail": "البريد الإلكتروني غير صالح",
       "passwordRequired": "كلمة المرور مطلوبة",
@@ -24,14 +34,17 @@
       "nameRequired": "الاسم مطلوب",
       "weakPassword": "كلمة المرور يجب أن تكون 12 حرفاً على الأقل",
       "passwordMismatch": "كلمات المرور غير متطابقة",
-      "registerFailed": "فشل إنشاء الحساب"
+      "registerFailed": "فشل إنشاء الحساب",
+      "resetFailed": "فشل إعادة تعيين كلمة المرور. الرابط قد يكون منتهي الصلاحية",
+      "invalidResetLink": "رابط إعادة التعيين غير صالح"
     }
   },
   "dashboard": { "title": "نظرة عامة", "totalScans": "عمليات المسح", "piiFound": "بيانات شخصية", "complianceScore": "نسبة الامتثال", "agents": "الوكلاء", "highRisk": "عالي الخطورة" },
   "discovery": { "title": "اكتشاف البيانات الشخصية", "heatmap": "خريطة البيانات", "scanResults": "نتائج المسح", "tables": "الجداول", "columns": "الأعمدة", "piiType": "نوع البيانات", "confidence": "الثقة", "ncaLevel": "تصنيف NCA", "rowCount": "عدد السجلات", "noScans": "لا توجد نتائج مسح بعد" },
-  "policy": { "title": "مولد السياسات", "generate": "توليد", "preview": "معاينة", "download": "تنزيل", "companyName": "اسم الشركة", "sector": "القطاع", "dataCategories": "فئات البيانات", "types": { "privacy": "سياسة الخصوصية", "consent": "نموذج الموافقة", "retention": "سياسة الاحتفاظ", "incident": "الاستجابة للحوادث", "employee": "إشعار الموظفين" } },
-  "ropa": { "title": "سجل أنشطة المعالجة", "newActivity": "نشاط جديد", "addActivity": "إضافة نشاط", "name": "النشاط", "purpose": "الغرض", "legalBasis": "الأساس النظامي", "retention": "مدة الاحتفاظ", "recipients": "المستلمون", "dataCategories": "فئات البيانات", "save": "حفظ" },
-  "settings": { "title": "الإعدادات", "agentManagement": "إدارة الوكلاء", "profile": "الملف الشخصي" },
+  "policy": { "title": "مولد السياسات", "generate": "توليد", "preview": "معاينة", "download": "تنزيل", "downloadDocx": "تنزيل Word", "downloadTxt": "تنزيل نص", "companyName": "اسم الشركة", "sector": "القطاع", "dataCategories": "فئات البيانات", "history": "السياسات السابقة", "sourceJais": "Jais AI", "sourceTemplate": "قالب", "types": { "privacy": "سياسة الخصوصية", "consent": "نموذج الموافقة", "retention": "سياسة الاحتفاظ", "incident": "الاستجابة للحوادث", "employee": "إشعار الموظفين" } },
+  "ropa": { "title": "سجل أنشطة المعالجة", "newActivity": "نشاط جديد", "editActivity": "تعديل النشاط", "addActivity": "إضافة نشاط", "name": "النشاط", "purpose": "الغرض", "legalBasis": "الأساس النظامي", "retention": "مدة الاحتفاظ", "recipients": "المستلمون", "dataCategories": "فئات البيانات", "addCategory": "أضف فئة...", "addRecipient": "أضف مستلم...", "save": "حفظ", "update": "تحديث", "edit": "تعديل", "delete": "حذف", "cancel": "إلغاء", "confirmDelete": "تأكيد الحذف", "deleteWarning": "هل تريد حذف النشاط \"{{name}}\"؟ لا يمكن التراجع عن هذا الإجراء.", "exportCsv": "تصدير CSV" },
+  "agents": { "title": "إدارة الوكلاء", "createAgent": "إنشاء وكيل", "agentName": "اسم الوكيل", "create": "إنشاء", "apiKeyWarning": "احفظ مفتاح API — لن يظهر مرة أخرى", "apiKey": "مفتاح API", "revoke": "إلغاء", "status": "الحالة", "active": "نشط", "revoked": "ملغى", "lastUsed": "آخر استخدام", "lastHeartbeat": "آخر نبض", "created": "تاريخ الإنشاء", "name": "الاسم", "noAgents": "لا يوجد وكلاء بعد", "never": "لم يستخدم" },
+  "settings": { "title": "الإعدادات", "agentManagement": "إدارة الوكلاء", "profile": "الملف الشخصي", "changePassword": "تغيير كلمة المرور", "currentPassword": "كلمة المرور الحالية", "newPassword": "كلمة المرور الجديدة", "confirmNewPassword": "تأكيد كلمة المرور الجديدة", "passwordChanged": "تم تغيير كلمة المرور", "mfa": "المصادقة الثنائية", "mfaEnabled": "المصادقة الثنائية مفعلة", "mfaDisabled": "المصادقة الثنائية معطلة", "enableMfa": "تفعيل", "disableMfa": "تعطيل", "setupMfa": "إعداد المصادقة الثنائية", "scanQr": "امسح رمز QR باستخدام تطبيق المصادقة", "enterCode": "أدخل الرمز من التطبيق", "confirm": "تأكيد", "save": "حفظ", "email": "البريد الإلكتروني", "fullName": "الاسم الكامل", "role": "الصلاحية" },
   "admin": { "title": "إشراف الشركات", "subtitle": "الوضع الأمني المباشر لجميع بيئات العملاء", "platformConsole": "مركز قيادة المنصة", "portfolio": "محفظة الأمن", "summary": "ملخص المنصة", "companies": "الشركات", "scanned": "الشركات المفحوصة", "activeAgents": "الوكلاء النشطون", "highRisk": "عالي الخطورة", "companyList": "شركات العملاء", "company": "الشركة", "status": "الحالة", "lastScan": "آخر فحص", "agents": "الوكلاء", "findings": "النتائج", "score": "الامتثال", "users": "المستخدمون", "openCompany": "فتح الشركة", "companyReport": "أحدث تقرير لاكتشاف البيانات", "noFindings": "لم يتم العثور على بيانات شخصية في أحدث فحص", "statuses": { "critical": "حرج", "attention": "يتطلب الانتباه", "clear": "سليم", "not_scanned": "لم يتم الفحص" } },
   "security": { "posture": "الوضع الأمني", "live": "الحماية نشطة", "offline": "الوكيل غير متصل", "commandSubtitle": "ضوابط مستمرة وإشارات مخاطر واستعداد للمعالجة", "controlsChecked": "تم فحص {{count}} ضابطاً", "critical": "مخاطر حرجة", "failed": "ضوابط غير مجتازة", "pending": "إجراءات معلقة", "rules": "قواعد الكشف", "frameworks": "التغطية التنظيمية", "complianceMap": "خريطة الامتثال", "passed": "مجتاز", "manual": "يدوي", "trajectory": "مسار الحماية", "scoreHistory": "سجل التقييم", "telemetry": "القياس المباشر", "agentPulse": "نبض الوكيل", "databaseReachable": "قاعدة البيانات متاحة", "databaseDown": "قاعدة البيانات غير متاحة", "queryActive": "مراقبة الاستعلامات نشطة", "queryLimited": "مراقبة الاستعلامات محدودة", "intelligence": "الاستخبارات الأمنية", "findingsAndActions": "النتائج والإجراءات", "risks": "المخاطر", "all": "جميع الفحوصات", "remediation": "المعالجات", "events": "الأحداث", "noDryRun": "لا يوجد فحص تجريبي", "reject": "رفض", "approve": "موافقة", "noEvents": "لم يتم اكتشاف نشاط غير طبيعي", "clientWorkspace": "بيئة محمية", "clientSubtitle": "الوضع الحالي للامتثال والبنية التحتية لمؤسستك", "severity": { "critical": "حرج", "high": "عالٍ", "warning": "تحذير", "info": "معلومة" }, "remediationStatus": { "pending_approval": "بانتظار الموافقة", "approved": "تمت الموافقة", "rejected": "مرفوض", "success": "مكتمل", "rolled_back": "تم التراجع", "expired": "منتهي" } },
   "common": { "loading": "جار التحميل", "error": "حدث خطأ", "empty": "لا توجد بيانات", "noData": "لا توجد بيانات", "refresh": "تحديث", "language": "لغة الواجهة" }

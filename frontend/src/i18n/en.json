@@ -1,6 +1,6 @@
 {
   "app": { "name": "Himaya", "tagline": "PDPL Compliance Platform" },
-  "nav": { "dashboard": "Dashboard", "admin": "Companies", "discovery": "Data Discovery", "policy": "Policy Generator", "ropa": "ROPA Registry", "settings": "Settings", "logout": "Logout" },
+  "nav": { "dashboard": "Dashboard", "admin": "Companies", "discovery": "Data Discovery", "policy": "Policy Generator", "ropa": "ROPA Registry", "agents": "Agents", "settings": "Settings", "logout": "Logout" },
   "auth": {
     "login": "Login",
     "register": "Create account",
@@ -14,6 +14,16 @@
     "noAccount": "No account?",
     "hasAccount": "Already have an account?",
     "mfa": { "title": "Enter the verification code", "code": "Verification code", "verify": "Verify" },
+    "forgotPassword": "Forgot password",
+    "forgotPasswordHint": "Enter your email and we'll send you a password reset link",
+    "sendResetLink": "Send reset link",
+    "resetEmailSent": "If this email is registered, a password reset link will be sent",
+    "backToLogin": "Back to login",
+    "resetPassword": "Reset password",
+    "newPassword": "New password",
+    "confirmNewPassword": "Confirm new password",
+    "resetPasswordButton": "Set password",
+    "passwordResetSuccess": "Password has been set successfully. You can now log in",
     "errors": {
       "invalidEmail": "Invalid email address",
       "passwordRequired": "Password is required",
@@ -24,14 +34,17 @@
       "nameRequired": "Name is required",
       "weakPassword": "Password must be at least 12 characters",
       "passwordMismatch": "Passwords do not match",
-      "registerFailed": "Could not create the account"
+      "registerFailed": "Could not create the account",
+      "resetFailed": "Password reset failed. The link may have expired",
+      "invalidResetLink": "Invalid reset link"
     }
   },
   "dashboard": { "title": "Overview", "totalScans": "Total scans", "piiFound": "Personal data", "complianceScore": "Compliance score", "agents": "Agents", "highRisk": "High risk" },
   "discovery": { "title": "Personal Data Discovery", "heatmap": "Data map", "scanResults": "Scan results", "tables": "Tables", "columns": "Columns", "piiType": "PII type", "confidence": "Confidence", "ncaLevel": "NCA level", "rowCount": "Rows", "noScans": "No scan results yet" },
-  "policy": { "title": "Policy Generator", "generate": "Generate", "preview": "Preview", "download": "Download", "companyName": "Company name", "sector": "Sector", "dataCategories": "Data categories", "types": { "privacy": "Privacy Policy", "consent": "Consent Form", "retention": "Retention Policy", "incident": "Incident Response", "employee": "Employee Notice" } },
-  "ropa": { "title": "Processing Activities Registry", "newActivity": "New activity", "addActivity": "Add activity", "name": "Activity", "purpose": "Purpose", "legalBasis": "Legal basis", "retention": "Retention", "recipients": "Recipients", "dataCategories": "Data categories", "save": "Save" },
-  "settings": { "title": "Settings", "agentManagement": "Agent management", "profile": "Profile" },
+  "policy": { "title": "Policy Generator", "generate": "Generate", "preview": "Preview", "download": "Download", "downloadDocx": "Download Word", "downloadTxt": "Download text", "companyName": "Company name", "sector": "Sector", "dataCategories": "Data categories", "history": "Previous policies", "sourceJais": "Jais AI", "sourceTemplate": "Template", "types": { "privacy": "Privacy Policy", "consent": "Consent Form", "retention": "Retention Policy", "incident": "Incident Response", "employee": "Employee Notice" } },
+  "ropa": { "title": "Processing Activities Registry", "newActivity": "New activity", "editActivity": "Edit activity", "addActivity": "Add activity", "name": "Activity", "purpose": "Purpose", "legalBasis": "Legal basis", "retention": "Retention", "recipients": "Recipients", "dataCategories": "Data categories", "addCategory": "Add category...", "addRecipient": "Add recipient...", "save": "Save", "update": "Update", "edit": "Edit", "delete": "Delete", "cancel": "Cancel", "confirmDelete": "Confirm deletion", "deleteWarning": "Delete activity \"{{name}}\"? This cannot be undone.", "exportCsv": "Export CSV" },
+  "agents": { "title": "Agent Management", "createAgent": "Create agent", "agentName": "Agent name", "create": "Create", "apiKeyWarning": "Save this API key — it won't be shown again", "apiKey": "API Key", "revoke": "Revoke", "status": "Status", "active": "Active", "revoked": "Revoked", "lastUsed": "Last used", "lastHeartbeat": "Last heartbeat", "created": "Created", "name": "Name", "noAgents": "No agents yet", "never": "Never" },
+  "settings": { "title": "Settings", "agentManagement": "Agent management", "profile": "Profile", "changePassword": "Change password", "currentPassword": "Current password", "newPassword": "New password", "confirmNewPassword": "Confirm new password", "passwordChanged": "Password changed", "mfa": "Two-factor authentication", "mfaEnabled": "2FA is enabled", "mfaDisabled": "2FA is disabled", "enableMfa": "Enable", "disableMfa": "Disable", "setupMfa": "Set up 2FA", "scanQr": "Scan the QR code with your authenticator app", "enterCode": "Enter the code from the app", "confirm": "Confirm", "save": "Save", "email": "Email", "fullName": "Full name", "role": "Role" },
   "admin": { "title": "Company oversight", "subtitle": "Live security posture across every client environment", "platformConsole": "Platform command", "portfolio": "Security portfolio", "summary": "Platform summary", "companies": "Companies", "scanned": "Scanned companies", "activeAgents": "Active agents", "highRisk": "High risk", "companyList": "Client companies", "company": "Company", "status": "Status", "lastScan": "Last scan", "agents": "Agents", "findings": "Findings", "score": "Compliance", "users": "Users", "openCompany": "Open company", "companyReport": "Latest data discovery report", "noFindings": "No personal data findings in the latest scan", "statuses": { "critical": "Critical", "attention": "Attention", "clear": "Clear", "not_scanned": "Not scanned" } },
   "security": { "posture": "Security posture", "live": "Live protection", "offline": "Agent offline", "commandSubtitle": "Continuous controls, risk signals and remediation readiness", "controlsChecked": "{{count}} controls checked", "critical": "Critical risks", "failed": "Failed controls", "pending": "Pending actions", "rules": "Detection rules", "frameworks": "Regulatory coverage", "complianceMap": "Compliance map", "passed": "passed", "manual": "manual", "trajectory": "Posture trajectory", "scoreHistory": "Score history", "telemetry": "Live telemetry", "agentPulse": "Agent pulse", "databaseReachable": "Database reachable", "databaseDown": "Database unavailable", "queryActive": "Query telemetry active", "queryLimited": "Query telemetry limited", "intelligence": "Security intelligence", "findingsAndActions": "Findings and actions", "risks": "Risks", "all": "All checks", "remediation": "Remediation", "events": "Events", "noDryRun": "No dry-run", "reject": "Reject", "approve": "Approve", "noEvents": "No anomalous activity detected", "clientWorkspace": "Protected workspace", "clientSubtitle": "Your organisation’s current PDPL and infrastructure posture", "severity": { "critical": "Critical", "high": "High", "warning": "Warning", "info": "Info" }, "remediationStatus": { "pending_approval": "Awaiting approval", "approved": "Approved", "rejected": "Rejected", "success": "Completed", "rolled_back": "Rolled back", "expired": "Expired" } },
   "common": { "loading": "Loading", "error": "Something went wrong", "empty": "No data", "noData": "No data", "refresh": "Refresh", "language": "Interface language" }
