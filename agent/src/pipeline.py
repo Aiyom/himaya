@@ -7,6 +7,7 @@ from src.detectors.base import BaseDetector
 from src.detectors.classifier import NCAClassifier
 from src.detectors.confidence import calculate_confidence
 from src.detectors.regex_detector import SAUDI_PATTERNS
+from src.detectors.secrets_detector import SECRETS_PATTERNS
 from src.models import ColumnScan, PIIDetection, ScanReport, TableInfo, TableScan
 from src.report import build_scan_report, serialize_report
 from src.sync.signing import derive_signing_key, sign_payload
@@ -77,9 +78,15 @@ class DiscoveryPipeline:
                 for match in matches:
                     if match.pii_type in seen_types:
                         continue
+                    if match.pii_type == "date_of_birth":
+                        hints = SAUDI_PATTERNS["date_of_birth"]["column_hints"]
+                        if not any(hint.lower() in col_name.lower() for hint in hints):
+                            continue
                     seen_types.add(match.pii_type)
 
-                    regex = SAUDI_PATTERNS.get(match.pii_type, {}).get("regex", "")
+                    regex = SAUDI_PATTERNS.get(match.pii_type, {}).get("regex")
+                    if regex is None:
+                        regex = SECRETS_PATTERNS.get(match.pii_type, "")
                     match_count = await self._connector.count_pattern(
                         table.table_name,
                         col_name,

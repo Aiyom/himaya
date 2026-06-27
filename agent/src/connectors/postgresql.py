@@ -75,27 +75,37 @@ class PostgreSQLConnector(BaseConnector):
     async def list_tables(self) -> list[TableInfo]:
         async with self._require_pool().acquire() as conn:
             rows = await conn.fetch(LIST_TABLES_SQL)
-            return [
-                TableInfo(
-                    schema_name=row["table_schema"],
-                    table_name=row["table_name"],
-                    row_count=row["row_count"],
-                    columns=row["columns"],
+            tables = []
+            for row in rows:
+                row_count = row["row_count"]
+                if row_count == 0:
+                    schema_name = quote_identifier(row["table_schema"])
+                    table_name = quote_identifier(row["table_name"])
+                    row_count = await conn.fetchval(
+                        f"SELECT COUNT(*) FROM {schema_name}.{table_name}"
+                    )
+                tables.append(
+                    TableInfo(
+                        schema_name=row["table_schema"],
+                        table_name=row["table_name"],
+                        row_count=row_count,
+                        columns=row["columns"],
+                    )
                 )
-                for row in rows
-            ]
+            return tables
 
     async def count_pattern(self, table: str, column: str, regex: str) -> int:
         table_name = quote_identifier(table)
         column_name = quote_identifier(column)
         sql = f"SELECT COUNT(*) FROM {table_name} WHERE {column_name}::text ~ $1"
+        postgres_regex = regex.replace(r"\b", r"\y").replace(r"\d", "[0-9]")
         async with self._require_pool().acquire() as conn:
-            return await conn.fetchval(sql, regex)
+            return await conn.fetchval(sql, postgres_regex)
 
     async def sample_rows(self, table: str, column: str, limit: int = 100) -> list[str]:
         table_name = quote_identifier(table)
         column_name = quote_identifier(column)
-        sql = f"SELECT {column_name}::text FROM {table_name} TABLESAMPLE BERNOULLI(10) LIMIT $1"
+        sql = f"SELECT {column_name}::text FROM {table_name} WHERE {column_name} IS NOT NULL LIMIT $1"
         async with self._require_pool().acquire() as conn:
             rows = await conn.fetch(sql, limit)
             return [str(row[0]) for row in rows if row[0] is not None]

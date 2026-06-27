@@ -45,6 +45,37 @@ async def test_list_tables():
 
 
 @pytest.mark.asyncio
+async def test_list_tables_counts_rows_when_statistics_are_empty():
+    connector = PostgreSQLConnector(
+        host="localhost",
+        port=5432,
+        db="test",
+        user="reader",
+        password="secret",
+        ssl="prefer",
+    )
+    mock_pool = MagicMock()
+    mock_conn = AsyncMock()
+    mock_pool.acquire.return_value.__aenter__ = AsyncMock(return_value=mock_conn)
+    mock_pool.acquire.return_value.__aexit__ = AsyncMock(return_value=False)
+    mock_conn.fetch.return_value = [
+        {
+            "table_schema": "public",
+            "table_name": "customers",
+            "row_count": 0,
+            "columns": ["id"],
+        },
+    ]
+    mock_conn.fetchval.return_value = 12
+    connector._pool = mock_pool
+
+    tables = await connector.list_tables()
+
+    assert tables[0].row_count == 12
+    mock_conn.fetchval.assert_awaited_once_with('SELECT COUNT(*) FROM "public"."customers"')
+
+
+@pytest.mark.asyncio
 async def test_count_pattern():
     connector = PostgreSQLConnector(
         host="localhost",
@@ -64,6 +95,7 @@ async def test_count_pattern():
 
     count = await connector.count_pattern("customers", "phone", r"\+966\d{9}")
     assert count == 847
+    assert mock_conn.fetchval.await_args.args[1] == r"\+966[0-9]{9}"
 
 
 @pytest.mark.asyncio

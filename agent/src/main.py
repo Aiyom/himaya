@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+
 import structlog
 
 from src.auth.client import AuthClient
@@ -10,6 +12,9 @@ from src.connectors.mysql import MySQLConnector
 from src.connectors.postgresql import PostgreSQLConnector
 from src.detectors.regex_detector import RegexDetector
 from src.detectors.secrets_detector import SecretsDetector
+from src.pipeline import DiscoveryPipeline
+from src.report import serialize_report
+from src.sync.sender import Sender
 
 logger = structlog.get_logger()
 
@@ -54,10 +59,39 @@ def create_agent_components() -> dict:
     }
 
 
-def main() -> None:
+async def run_scan() -> None:
     logger.info("himaya_agent_start", version="0.1.0")
     components = create_agent_components()
-    logger.info("agent_configured", connector=type(components["connector"]).__name__)
+    connector = components["connector"]
+    settings = components["settings"]
+    logger.info("agent_configured", connector=type(connector).__name__)
+
+    await connector.connect()
+    try:
+        pipeline = DiscoveryPipeline(
+            connector=connector,
+            detectors=components["detectors"],
+            agent_id="authenticated-agent",
+            agent_key=settings.himaya_agent_key,
+        )
+        report = await pipeline.run()
+        payload = serialize_report(report)
+        sender = Sender(settings.himaya_api_url, components["auth_client"])
+        if not await sender.send_scan_report(payload, report.signature):
+            raise RuntimeError("Failed to send scan report to Himaya")
+        logger.info(
+            "scan_uploaded",
+            tables=report.summary.total_tables,
+            columns=report.summary.total_columns,
+            pii_columns=report.summary.pii_columns_found,
+            pii_types=report.summary.by_pii_type,
+        )
+    finally:
+        await connector.close()
+
+
+def main() -> None:
+    asyncio.run(run_scan())
 
 
 if __name__ == "__main__":

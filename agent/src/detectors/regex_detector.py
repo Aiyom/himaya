@@ -7,7 +7,7 @@ from src.models import PIIMatch
 
 SAUDI_PATTERNS: dict[str, dict] = {
     "saudi_national_id": {
-        "regex": r"\b[12]\d{9}\b",
+        "regex": r"\b1\d{9}\b",
         "description": "رقم الهوية الوطنية",
         "nca_level": 4,
         "column_hints": ["national_id", "id_number", "هوية", "رقم_الهوية"],
@@ -52,7 +52,7 @@ SAUDI_PATTERNS: dict[str, dict] = {
         "regex": r"\b\d{4}-\d{2}-\d{2}\b",
         "description": "تاريخ الميلاد",
         "nca_level": 2,
-        "column_hints": ["dob", "birth", "ميلاد", "تاريخ_الميلاد"],
+        "column_hints": ["dob", "birth", "bithday", "ميلاد", "تاريخ_الميلاد"],
     },
 }
 
