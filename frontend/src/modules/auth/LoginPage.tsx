@@ -15,6 +15,7 @@ import { useForm } from '@mantine/form';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthProvider';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
 export function LoginPage() {
   const { t } = useTranslation();
@@ -66,6 +67,9 @@ export function LoginPage() {
 
   return (
     <Center mih="100vh" className="auth-page">
+      <div className="auth-language-switcher">
+        <LanguageSwitcher />
+      </div>
       <Container size={440} w="100%">
         <Title ta="center" mb="md">{t('auth.login')}</Title>
         <Paper withBorder p={30}>

@@ -15,6 +15,7 @@ import { useForm } from '@mantine/form';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthProvider';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
 export function RegisterPage() {
   const { t } = useTranslation();
@@ -61,6 +62,9 @@ export function RegisterPage() {
 
   return (
     <Center mih="100vh" className="auth-page">
+      <div className="auth-language-switcher">
+        <LanguageSwitcher />
+      </div>
       <Container size={480} w="100%">
         <Title ta="center" mb="md">{t('auth.register')}</Title>
         <Paper withBorder p={30}>

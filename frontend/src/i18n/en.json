@@ -32,5 +32,5 @@
   "policy": { "title": "Policy Generator", "generate": "Generate", "preview": "Preview", "download": "Download", "companyName": "Company name", "sector": "Sector", "dataCategories": "Data categories", "types": { "privacy": "Privacy Policy", "consent": "Consent Form", "retention": "Retention Policy", "incident": "Incident Response", "employee": "Employee Notice" } },
   "ropa": { "title": "Processing Activities Registry", "newActivity": "New activity", "addActivity": "Add activity", "name": "Activity", "purpose": "Purpose", "legalBasis": "Legal basis", "retention": "Retention", "recipients": "Recipients", "dataCategories": "Data categories", "save": "Save" },
   "settings": { "title": "Settings", "agentManagement": "Agent management", "profile": "Profile" },
-  "common": { "loading": "Loading", "error": "Something went wrong", "empty": "No data", "noData": "No data", "refresh": "Refresh" }
+  "common": { "loading": "Loading", "error": "Something went wrong", "empty": "No data", "noData": "No data", "refresh": "Refresh", "language": "Interface language" }
 }

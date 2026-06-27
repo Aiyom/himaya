@@ -7,4 +7,11 @@ describe('i18n', () => {
     expect(i18n.t('app.name')).toBe('حماية');
     expect(i18n.t('dashboard.title')).toBe('نظرة عامة');
   });
+
+  it('loads Russian interface strings', async () => {
+    await i18n.changeLanguage('ru');
+    expect(i18n.t('auth.login')).toBe('Вход');
+    expect(i18n.t('nav.discovery')).toBe('Поиск данных');
+    await i18n.changeLanguage('ar');
+  });
 });

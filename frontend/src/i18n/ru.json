@@ -1,0 +1,36 @@
+{
+  "app": { "name": "Himaya", "tagline": "Платформа соответствия PDPL" },
+  "nav": { "dashboard": "Обзор", "discovery": "Поиск данных", "policy": "Генератор политик", "ropa": "Реестр ROPA", "settings": "Настройки", "logout": "Выйти" },
+  "auth": {
+    "login": "Вход",
+    "register": "Создание аккаунта",
+    "email": "Электронная почта",
+    "password": "Пароль",
+    "confirmPassword": "Подтвердите пароль",
+    "companyName": "Название компании",
+    "fullName": "Полное имя",
+    "loginButton": "Войти",
+    "registerButton": "Зарегистрироваться",
+    "noAccount": "Нет аккаунта? Создать",
+    "hasAccount": "Уже есть аккаунт? Войти",
+    "mfa": { "title": "Введите код подтверждения", "code": "Код подтверждения", "verify": "Подтвердить" },
+    "errors": {
+      "invalidEmail": "Введите корректный адрес электронной почты",
+      "passwordRequired": "Введите пароль",
+      "invalidMfa": "Код должен состоять из 6 цифр",
+      "loginFailed": "Неверная электронная почта или пароль",
+      "mfaFailed": "Неверный код подтверждения",
+      "companyRequired": "Введите название компании",
+      "nameRequired": "Введите имя",
+      "weakPassword": "Пароль должен содержать не менее 12 символов",
+      "passwordMismatch": "Пароли не совпадают",
+      "registerFailed": "Не удалось создать аккаунт"
+    }
+  },
+  "dashboard": { "title": "Обзор", "totalScans": "Всего сканирований", "piiFound": "Персональные данные", "complianceScore": "Уровень соответствия", "agents": "Агенты", "highRisk": "Высокий риск" },
+  "discovery": { "title": "Поиск персональных данных", "heatmap": "Карта данных", "scanResults": "Результаты сканирования", "tables": "Таблицы", "columns": "Столбцы", "piiType": "Тип PII", "confidence": "Достоверность", "ncaLevel": "Уровень NCA", "rowCount": "Строки", "noScans": "Результатов сканирования пока нет" },
+  "policy": { "title": "Генератор политик", "generate": "Создать", "preview": "Предпросмотр", "download": "Скачать", "companyName": "Название компании", "sector": "Отрасль", "dataCategories": "Категории данных", "types": { "privacy": "Политика конфиденциальности", "consent": "Форма согласия", "retention": "Политика хранения", "incident": "Реагирование на инциденты", "employee": "Уведомление сотрудников" } },
+  "ropa": { "title": "Реестр операций обработки", "newActivity": "Новая операция", "addActivity": "Добавить операцию", "name": "Операция", "purpose": "Цель", "legalBasis": "Правовое основание", "retention": "Срок хранения", "recipients": "Получатели", "dataCategories": "Категории данных", "save": "Сохранить" },
+  "settings": { "title": "Настройки", "agentManagement": "Управление агентами", "profile": "Профиль" },
+  "common": { "loading": "Загрузка", "error": "Произошла ошибка", "empty": "Нет данных", "noData": "Нет данных", "refresh": "Обновить", "language": "Язык интерфейса" }
+}

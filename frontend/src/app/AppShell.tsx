@@ -1,7 +1,8 @@
-import { BarChart3, Database, FileText, Languages, ListChecks, LogOut, Settings } from 'lucide-react';
+import { BarChart3, Database, FileText, ListChecks, LogOut, Settings } from 'lucide-react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/auth/AuthProvider';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
 const links = [
   { to: '/', key: 'dashboard', icon: BarChart3 },
@@ -12,20 +13,13 @@ const links = [
 ];
 
 export function AppShell() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { logout } = useAuth();
   const navigate = useNavigate();
 
   async function handleLogout() {
     await logout();
     navigate('/login');
-  }
-
-  async function toggleLanguage() {
-    const language = i18n.language === 'ar' ? 'en' : 'ar';
-    await i18n.changeLanguage(language);
-    document.documentElement.lang = language;
-    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
   }
 
   return (
@@ -41,9 +35,7 @@ export function AppShell() {
               <Icon size={17} /> {t(`nav.${key}`)}
             </NavLink>
           ))}
-          <button type="button" onClick={() => void toggleLanguage()}>
-            <Languages size={17} /> {i18n.language === 'ar' ? 'English' : 'العربية'}
-          </button>
+          <LanguageSwitcher inNavigation />
           <button type="button" onClick={() => void handleLogout()}>
             <LogOut size={17} /> {t('nav.logout')}
           </button>
