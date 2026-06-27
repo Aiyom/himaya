@@ -6,6 +6,7 @@ from src.connectors.base import BaseConnector
 from src.detectors.base import BaseDetector
 from src.detectors.classifier import NCAClassifier
 from src.detectors.confidence import calculate_confidence
+from src.detectors.ner_detector import NER_SQL_PATTERNS
 from src.detectors.regex_detector import SAUDI_PATTERNS
 from src.detectors.secrets_detector import SECRETS_PATTERNS
 from src.models import ColumnScan, PIIDetection, ScanReport, TableInfo, TableScan
@@ -87,6 +88,10 @@ class DiscoveryPipeline:
                     regex = SAUDI_PATTERNS.get(match.pii_type, {}).get("regex")
                     if regex is None:
                         regex = SECRETS_PATTERNS.get(match.pii_type, "")
+                    if not regex:
+                        regex = NER_SQL_PATTERNS.get(match.pii_type, "")
+                    if not regex:
+                        continue
                     match_count = await self._connector.count_pattern(
                         table.table_name,
                         col_name,

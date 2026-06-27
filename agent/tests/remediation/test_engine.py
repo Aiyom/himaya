@@ -17,7 +17,7 @@ def test_propose_generates_plan(ssl_finding):
     assert request.remediation_type == "ENABLE_SSL"
     assert len(request.steps) > 0
     assert len(request.rollback_steps) > 0
-    assert request.risk_level == 1
+    assert request.risk_level == 3
 
 
 def test_propose_unknown_finding():
@@ -30,6 +30,18 @@ def test_propose_unknown_finding():
 def test_propose_has_expiry(ssl_finding):
     request = RemediationEngine(agent_id="agent-001").propose(ssl_finding)
     assert request.expires_at > request.created_at
+
+
+def test_high_risk_ssl_requires_separate_approval_path(ssl_finding):
+    request = RemediationEngine(agent_id="agent-001").propose(ssl_finding)
+    assert request.risk_level == 3
+
+
+def test_propose_safe_statement_timeout_fix():
+    finding = AuditFinding("config", "statement_timeout", "fail", "warning", "disabled", {}, [])
+    request = RemediationEngine(agent_id="agent-001").propose(finding)
+    assert request.remediation_type == "SET_STATEMENT_TIMEOUT"
+    assert request.risk_level == 1
 
 
 @pytest.mark.asyncio

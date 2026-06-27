@@ -9,4 +9,8 @@ ECC_CONTROLS: dict[str, dict] = {
     "2-8-1": {"title": "إدارة النسخ الاحتياطية", "check": "backup", "check_name": "wal_archiving", "pass_if": "archive_mode = on"},
     "2-1-3": {"title": "أمن إعدادات الأنظمة", "check": "config", "check_name": "listen_addresses", "pass_if": "not *"},
     "2-3-3": {"title": "إدارة مفاتيح التشفير", "check": "encryption", "check_name": "ssl_min_version", "pass_if": ">= TLSv1.2"},
+    "2-2-4": {"title": "تقييد الصلاحيات العامة", "check": "access", "check_name": "public_table_grants", "pass_if": "no PUBLIC table grants"},
+    "2-6-2": {"title": "مراقبة أنشطة قواعد البيانات", "check": "monitor", "check_name": "anomaly_detection", "pass_if": "activity telemetry visible"},
+    "2-8-2": {"title": "اختبار استعادة النسخ الاحتياطية", "check": "backup", "check_name": "backup_restore_test", "pass_if": "restore test recorded"},
+    "2-5-2": {"title": "تقييد نطاقات الشبكة", "check": "network", "check_name": "open_network_access", "pass_if": "no unrestricted CIDRs"},
 }

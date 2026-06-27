@@ -24,6 +24,9 @@ class ComplianceScorer:
             finding = lookup.get(control.get("check_name", ""))
             if finding is None:
                 results.append(ControlResult(control_id=control_id, title=control["title"], status="not_checked"))
+            elif finding.status == "manual":
+                manual_count += 1
+                results.append(ControlResult(control_id=control_id, title=control["title"], status="manual_review", evidence=finding.evidence, remediation_hint=finding.detail))
             elif finding.status in ("pass", "info"):
                 results.append(ControlResult(control_id=control_id, title=control["title"], status="pass", evidence=finding.evidence))
             else:

@@ -52,3 +52,8 @@ Each agent performs a discovery and compliance audit immediately at startup,
 repeats the full cycle according to `AGENT_SCAN_SCHEDULE`, and sends heartbeat
 metrics every `AGENT_MONITOR_INTERVAL` seconds. Agents are read-only and never
 perform remediation without a separate approval workflow.
+
+Remediation execution remains disabled unless the matching
+`*_REMEDIATION_DB_USER` and `*_REMEDIATION_DB_PASSWORD` values are configured.
+The agent still submits dry-run proposals for approval; high-risk approvals
+require MFA and no raw customer data is included.

@@ -10,11 +10,14 @@ from app.agent_api.report_models import (
     AgentHeartbeatRecord,
     AuditFindingRecord,
     ComplianceReportRecord,
+    RemediationRequestRecord,
 )
 from app.agent_api.schemas import (
     ComplianceReportPayload,
     HeartbeatPayload,
     MonitorEventPayload,
+    RemediationRequestPayload,
+    RemediationResultPayload,
 )
 
 
@@ -96,5 +99,68 @@ async def store_heartbeat(
     session.add(record)
     agent_key = await _get_agent_key(session, agent_id)
     agent_key.last_heartbeat_at = datetime.now(UTC)
+    await session.flush()
+    return record
+
+
+async def store_remediation_request(
+    session: AsyncSession,
+    payload: RemediationRequestPayload,
+    tenant_schema: str,
+    agent_id: str,
+) -> RemediationRequestRecord:
+    finding = payload.finding.model_dump()
+    existing = (
+        await session.execute(
+            select(RemediationRequestRecord).where(
+                RemediationRequestRecord.tenant_schema == tenant_schema,
+                RemediationRequestRecord.remediation_type == payload.remediation_type,
+                RemediationRequestRecord.finding_check_name == payload.finding.check_name,
+                RemediationRequestRecord.status.in_(("pending_approval", "approved")),
+            )
+        )
+    ).scalar_one_or_none()
+    if existing is not None:
+        return existing
+    record = RemediationRequestRecord(
+        id=UUID(payload.id),
+        agent_id=agent_id,
+        tenant_schema=tenant_schema,
+        finding=finding,
+        finding_check_name=payload.finding.check_name,
+        remediation_type=payload.remediation_type,
+        risk_level=payload.risk_level,
+        steps=[step.model_dump() for step in payload.steps],
+        rollback_steps=[step.model_dump() for step in payload.rollback_steps],
+        dry_run_result=payload.dry_run_result,
+        impact=payload.impact,
+        downtime_estimate=payload.downtime_estimate,
+        expected_after=payload.expected_after,
+        status="pending_approval",
+        expires_at=datetime.fromisoformat(payload.expires_at),
+    )
+    session.add(record)
+    await session.flush()
+    return record
+
+
+async def store_remediation_result(
+    session: AsyncSession,
+    payload: RemediationResultPayload,
+    tenant_schema: str,
+    agent_id: str,
+) -> RemediationRequestRecord:
+    record = (
+        await session.execute(
+            select(RemediationRequestRecord).where(
+                RemediationRequestRecord.id == UUID(payload.request_id),
+                RemediationRequestRecord.tenant_schema == tenant_schema,
+                RemediationRequestRecord.agent_id == agent_id,
+                RemediationRequestRecord.status == "approved",
+            )
+        )
+    ).scalar_one()
+    record.status = payload.status
+    record.execution_result = payload.model_dump()
     await session.flush()
     return record

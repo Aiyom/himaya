@@ -38,3 +38,15 @@ async def test_version_info_in_evidence():
     result = await CVEAuditor().audit(connector)
     finding = next(f for f in result.findings if f.check_name == "db_version")
     assert finding.evidence["major"] == 14
+
+
+@pytest.mark.asyncio
+async def test_outdated_postgres_14_reports_offline_cve_catalog():
+    connector = AsyncMock()
+    connector.execute_query.return_value = [{"version": "PostgreSQL 14.19"}]
+    result = await CVEAuditor().audit(connector)
+    version = next(f for f in result.findings if f.check_name == "db_version")
+    vulnerabilities = next(f for f in result.findings if f.check_name == "known_vulnerabilities")
+    assert version.status == "fail"
+    assert version.evidence["current_minor"] == 23
+    assert "CVE-2026-2005" in vulnerabilities.evidence["cves"]

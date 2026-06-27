@@ -1,9 +1,12 @@
 import uuid
+from datetime import UTC, datetime
 
 from sqlalchemy import distinct, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent_api.models import AgentKey
+from app.agent_api.report_models import RemediationRequestRecord
+from app.core.exceptions import ForbiddenError
 from app.modules.auth.models import User
 from app.modules.discovery.models import ScanFindingRecord, ScanReportRecord
 from app.modules.discovery.service import get_latest_discovery
@@ -129,4 +132,64 @@ async def get_company_detail(session: AsyncSession, tenant_id: uuid.UUID) -> dic
     companies = await list_company_summaries(session)
     company = next(item for item in companies if item["id"] == str(tenant.id))
     discovery = await get_latest_discovery(session, tenant_schema=tenant.schema_name)
-    return {"company": company, "discovery": discovery}
+    remediations = await list_remediations(session, tenant.schema_name)
+    return {"company": company, "discovery": discovery, "remediations": remediations}
+
+
+def _serialize_remediation(record: RemediationRequestRecord) -> dict:
+    return {
+        "id": str(record.id),
+        "tenant_schema": record.tenant_schema,
+        "finding": record.finding,
+        "remediation_type": record.remediation_type,
+        "risk_level": record.risk_level,
+        "steps": record.steps,
+        "rollback_steps": record.rollback_steps,
+        "dry_run_result": record.dry_run_result,
+        "impact": record.impact,
+        "downtime_estimate": record.downtime_estimate,
+        "expected_after": record.expected_after,
+        "status": record.status,
+        "approved_by": str(record.approved_by) if record.approved_by else None,
+        "approved_at": record.approved_at,
+        "expires_at": record.expires_at,
+        "execution_result": record.execution_result,
+        "created_at": record.created_at,
+    }
+
+
+async def list_remediations(session: AsyncSession, tenant_schema: str | None = None) -> list[dict]:
+    query = select(RemediationRequestRecord).order_by(RemediationRequestRecord.created_at.desc())
+    if tenant_schema:
+        query = query.where(RemediationRequestRecord.tenant_schema == tenant_schema)
+    records = (await session.execute(query)).scalars().all()
+    return [_serialize_remediation(record) for record in records]
+
+
+async def decide_remediation(
+    session: AsyncSession,
+    request_id: uuid.UUID,
+    user_id: uuid.UUID,
+    decision: str,
+) -> dict | None:
+    record = await session.get(RemediationRequestRecord, request_id)
+    if record is None or record.status != "pending_approval":
+        return None
+    now = datetime.now(UTC)
+    if record.expires_at <= now:
+        record.status = "expired"
+    elif decision == "approved":
+        approver = await session.get(User, user_id)
+        if record.risk_level >= 3 and (approver is None or not approver.mfa_enabled):
+            raise ForbiddenError("MFA is required to approve high-risk remediation")
+        if not record.steps:
+            raise ForbiddenError("Recommendation-only findings require manual resolution")
+        record.status = "approved"
+        record.approved_by = user_id
+        record.approved_at = now
+    else:
+        record.status = "rejected"
+        record.approved_by = user_id
+        record.approved_at = now
+    await session.commit()
+    return _serialize_remediation(record)

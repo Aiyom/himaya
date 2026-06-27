@@ -102,6 +102,7 @@ services:
       HIMAYA_API_URL: http://backend:8000
       HIMAYA_AGENT_KEY: ${SEOLIFT_AGENT_KEY:-}
       AGENT_MODE: daemon
+      OFFLINE_CACHE_PATH: /var/lib/himaya/offline-cache.db
       SCAN_SCHEDULE: ${AGENT_SCAN_SCHEDULE:-0 2 * * *}
       MONITOR_INTERVAL: ${AGENT_MONITOR_INTERVAL:-60}
       SCAN_TARGET_1_TYPE: postgresql
@@ -111,6 +112,8 @@ services:
       SCAN_TARGET_1_USER: ${SEOLIFT_DB_USER:-postgres}
       SCAN_TARGET_1_PASSWORD: ${SEOLIFT_DB_PASSWORD:-}
       SCAN_TARGET_1_SSL: prefer
+      REMEDIATION_TARGET_1_USER: ${SEOLIFT_REMEDIATION_DB_USER:-}
+      REMEDIATION_TARGET_1_PASSWORD: ${SEOLIFT_REMEDIATION_DB_PASSWORD:-}
     depends_on:
       backend:
         condition: service_healthy
@@ -120,6 +123,7 @@ services:
     cap_drop: ["ALL"]
     read_only: true
     tmpfs: ["/tmp:noexec,nosuid,size=32m"]
+    volumes: ["agent_seolift_cache:/var/lib/himaya"]
     restart: unless-stopped
 
   agent-search-data:
@@ -131,6 +135,7 @@ services:
       HIMAYA_API_URL: http://backend:8000
       HIMAYA_AGENT_KEY: ${SEARCH_DATA_AGENT_KEY:-}
       AGENT_MODE: daemon
+      OFFLINE_CACHE_PATH: /var/lib/himaya/offline-cache.db
       SCAN_SCHEDULE: ${AGENT_SCAN_SCHEDULE:-0 2 * * *}
       MONITOR_INTERVAL: ${AGENT_MONITOR_INTERVAL:-60}
       SCAN_TARGET_1_TYPE: postgresql
@@ -140,6 +145,8 @@ services:
       SCAN_TARGET_1_USER: ${SEARCH_DATA_DB_USER:-postgres}
       SCAN_TARGET_1_PASSWORD: ${SEARCH_DATA_DB_PASSWORD:-}
       SCAN_TARGET_1_SSL: prefer
+      REMEDIATION_TARGET_1_USER: ${SEARCH_DATA_REMEDIATION_DB_USER:-}
+      REMEDIATION_TARGET_1_PASSWORD: ${SEARCH_DATA_REMEDIATION_DB_PASSWORD:-}
     depends_on:
       backend:
         condition: service_healthy
@@ -149,6 +156,7 @@ services:
     cap_drop: ["ALL"]
     read_only: true
     tmpfs: ["/tmp:noexec,nosuid,size=32m"]
+    volumes: ["agent_search_data_cache:/var/lib/himaya"]
     restart: unless-stopped
 
   agent-wallex-lost:
@@ -160,6 +168,7 @@ services:
       HIMAYA_API_URL: http://backend:8000
       HIMAYA_AGENT_KEY: ${WALLEX_LOST_AGENT_KEY:-}
       AGENT_MODE: daemon
+      OFFLINE_CACHE_PATH: /var/lib/himaya/offline-cache.db
       SCAN_SCHEDULE: ${AGENT_SCAN_SCHEDULE:-0 2 * * *}
       MONITOR_INTERVAL: ${AGENT_MONITOR_INTERVAL:-60}
       SCAN_TARGET_1_TYPE: postgresql
@@ -169,6 +178,8 @@ services:
       SCAN_TARGET_1_USER: ${WALLEX_LOST_DB_USER:-postgres}
       SCAN_TARGET_1_PASSWORD: ${WALLEX_LOST_DB_PASSWORD:-}
       SCAN_TARGET_1_SSL: prefer
+      REMEDIATION_TARGET_1_USER: ${WALLEX_LOST_REMEDIATION_DB_USER:-}
+      REMEDIATION_TARGET_1_PASSWORD: ${WALLEX_LOST_REMEDIATION_DB_PASSWORD:-}
     depends_on:
       backend:
         condition: service_healthy
@@ -178,11 +189,15 @@ services:
     cap_drop: ["ALL"]
     read_only: true
     tmpfs: ["/tmp:noexec,nosuid,size=32m"]
+    volumes: ["agent_wallex_lost_cache:/var/lib/himaya"]
     restart: unless-stopped
 
 volumes:
   postgres_data:
   redis_data:
+  agent_seolift_cache:
+  agent_search_data_cache:
+  agent_wallex_lost_cache:
 
 networks:
   himaya-internal:

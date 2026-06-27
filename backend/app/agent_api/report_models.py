@@ -72,3 +72,33 @@ class AgentHeartbeatRecord(PublicBase):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), index=True
     )
+
+
+class RemediationRequestRecord(PublicBase):
+    __tablename__ = "remediation_requests"
+    __table_args__ = {"schema": "public"}
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    agent_id: Mapped[str] = mapped_column(String(64), index=True)
+    tenant_schema: Mapped[str] = mapped_column(String(63), index=True)
+    finding: Mapped[dict] = mapped_column(JSONB)
+    finding_check_name: Mapped[str] = mapped_column(String(100), index=True)
+    remediation_type: Mapped[str] = mapped_column(String(100))
+    risk_level: Mapped[int] = mapped_column(Integer)
+    steps: Mapped[list] = mapped_column(JSONB)
+    rollback_steps: Mapped[list] = mapped_column(JSONB)
+    dry_run_result: Mapped[str | None] = mapped_column(Text, nullable=True)
+    impact: Mapped[str] = mapped_column(Text)
+    downtime_estimate: Mapped[str] = mapped_column(String(255))
+    expected_after: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(30), index=True)
+    approved_by: Mapped[uuid.UUID | None] = mapped_column(nullable=True)
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    execution_result: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )

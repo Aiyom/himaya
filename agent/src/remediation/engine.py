@@ -13,7 +13,7 @@ logger = structlog.get_logger()
 REMEDIATION_MAP: dict[str, dict] = {
     "ssl_enabled": {
         "type": "ENABLE_SSL",
-        "risk_level": 1,
+        "risk_level": 3,
         "steps": [
             RemediationStep("Check current SSL status", "SHOW ssl;"),
             RemediationStep("Enable SSL", "ALTER SYSTEM SET ssl = on;"),
@@ -24,8 +24,8 @@ REMEDIATION_MAP: dict[str, dict] = {
             RemediationStep("Disable SSL", "ALTER SYSTEM SET ssl = off;"),
             RemediationStep("Reload config", "SELECT pg_reload_conf();"),
         ],
-        "impact": "Config reload required. Active connections unaffected.",
-        "downtime": "0 seconds",
+        "impact": "Valid server certificates and a PostgreSQL restart may be required.",
+        "downtime": "Planned restart may be required",
         "expected_after": "ssl = on",
     },
     "audit_logging": {
@@ -57,6 +57,75 @@ REMEDIATION_MAP: dict[str, dict] = {
         "impact": "New passwords use scram-sha-256. Existing passwords unchanged until reset.",
         "downtime": "0 seconds",
         "expected_after": "password_encryption = scram-sha-256",
+    },
+    "statement_timeout": {
+        "type": "SET_STATEMENT_TIMEOUT",
+        "risk_level": 1,
+        "steps": [
+            RemediationStep("Set statement timeout", "ALTER SYSTEM SET statement_timeout = '5min';"),
+            RemediationStep("Reload config", "SELECT pg_reload_conf();"),
+        ],
+        "rollback": [
+            RemediationStep("Restore unlimited timeout", "ALTER SYSTEM SET statement_timeout = '0';"),
+            RemediationStep("Reload config", "SELECT pg_reload_conf();"),
+        ],
+        "impact": "Queries exceeding five minutes will be cancelled.",
+        "downtime": "0 seconds",
+        "expected_after": "statement_timeout = 5min",
+    },
+    "log_connections": {
+        "type": "ENABLE_CONNECTION_LOGGING",
+        "risk_level": 1,
+        "steps": [
+            RemediationStep("Log connections", "ALTER SYSTEM SET log_connections = on;"),
+            RemediationStep("Reload config", "SELECT pg_reload_conf();"),
+        ],
+        "rollback": [
+            RemediationStep("Disable connection logging", "ALTER SYSTEM SET log_connections = off;"),
+            RemediationStep("Reload config", "SELECT pg_reload_conf();"),
+        ],
+        "impact": "Slightly increased log volume.",
+        "downtime": "0 seconds",
+        "expected_after": "log_connections = on",
+    },
+    "log_disconnections": {
+        "type": "ENABLE_DISCONNECTION_LOGGING",
+        "risk_level": 1,
+        "steps": [
+            RemediationStep("Log disconnections", "ALTER SYSTEM SET log_disconnections = on;"),
+            RemediationStep("Reload config", "SELECT pg_reload_conf();"),
+        ],
+        "rollback": [
+            RemediationStep("Disable disconnection logging", "ALTER SYSTEM SET log_disconnections = off;"),
+            RemediationStep("Reload config", "SELECT pg_reload_conf();"),
+        ],
+        "impact": "Slightly increased log volume.",
+        "downtime": "0 seconds",
+        "expected_after": "log_disconnections = on",
+    },
+    "slow_query_logging": {
+        "type": "ENABLE_SLOW_QUERY_LOGGING",
+        "risk_level": 1,
+        "steps": [
+            RemediationStep("Log slow queries", "ALTER SYSTEM SET log_min_duration_statement = '2s';"),
+            RemediationStep("Reload config", "SELECT pg_reload_conf();"),
+        ],
+        "rollback": [
+            RemediationStep("Disable slow query logging", "ALTER SYSTEM SET log_min_duration_statement = '-1';"),
+            RemediationStep("Reload config", "SELECT pg_reload_conf();"),
+        ],
+        "impact": "Increased log volume for queries slower than two seconds.",
+        "downtime": "0 seconds",
+        "expected_after": "log_min_duration_statement = 2s",
+    },
+    "public_schema_create": {
+        "type": "REVOKE_PUBLIC_SCHEMA_CREATE",
+        "risk_level": 2,
+        "steps": [RemediationStep("Revoke public CREATE", "REVOKE CREATE ON SCHEMA public FROM PUBLIC;")],
+        "rollback": [RemediationStep("Restore public CREATE", "GRANT CREATE ON SCHEMA public TO PUBLIC;")],
+        "impact": "Applications relying on implicit public schema object creation may need explicit grants.",
+        "downtime": "0 seconds",
+        "expected_after": "PUBLIC cannot create objects in public schema",
     },
 }
 
@@ -109,7 +178,7 @@ class RemediationEngine:
         try:
             for step in request.steps:
                 sql = step.sql.upper()
-                if sql.startswith("SHOW") or sql.startswith("SELECT"):
+                if sql.startswith("SHOW") or (sql.startswith("SELECT") and "PG_RELOAD_CONF" not in sql):
                     await connector.execute_query(step.sql)
             return "SQL validation OK - all read-only steps verified"
         except Exception as exc:

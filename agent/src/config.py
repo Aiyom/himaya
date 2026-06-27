@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     scan_schedule: str = "0 2 * * *"
     monitor_interval: int = 60
     agent_mode: str = "once"
+    offline_cache_path: str = "/tmp/himaya-offline-cache.db"
 
     model_config = {"env_prefix": "", "case_sensitive": False}
 

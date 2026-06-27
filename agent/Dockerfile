@@ -7,7 +7,9 @@ RUN pip install --no-cache-dir .
 
 FROM python:3.12-slim AS runtime
 
-RUN useradd --no-create-home --shell /bin/false himaya
+RUN useradd --no-create-home --shell /bin/false himaya \
+    && mkdir -p /var/lib/himaya \
+    && chown himaya:himaya /var/lib/himaya
 
 WORKDIR /app
 COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages

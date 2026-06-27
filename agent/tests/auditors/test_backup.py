@@ -25,3 +25,13 @@ async def test_wal_archiving_disabled():
     result = await BackupAuditor().audit(connector)
     finding = next(f for f in result.findings if f.check_name == "wal_archiving")
     assert finding.status == "fail"
+
+
+@pytest.mark.asyncio
+async def test_restore_test_is_explicitly_manual():
+    connector = AsyncMock()
+    connector.execute_query.return_value = []
+    result = await BackupAuditor().audit(connector)
+    finding = next(f for f in result.findings if f.check_name == "backup_restore_test")
+    assert finding.status == "manual"
+    assert finding.evidence["automatable_from_read_only_connection"] is False

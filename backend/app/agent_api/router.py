@@ -12,16 +12,21 @@ from app.agent_api.auth import (
     verify_agent_signature,
 )
 from app.agent_api.models import AgentKey
+from app.agent_api.report_models import RemediationRequestRecord
 from app.agent_api.report_service import (
     store_compliance_report,
     store_heartbeat,
     store_monitor_event,
+    store_remediation_request,
+    store_remediation_result,
 )
 from app.agent_api.schemas import (
     AgentTokenRequest,
     ComplianceReportPayload,
     HeartbeatPayload,
     MonitorEventPayload,
+    RemediationRequestPayload,
+    RemediationResultPayload,
     ScanReport,
 )
 from app.core.database import get_public_schema_session
@@ -206,3 +211,69 @@ async def submit_heartbeat(
     )
     await session.commit()
     return api_response(data={"message": "Heartbeat accepted", "heartbeat_id": str(record.id)})
+
+
+@router.post("/remediation/propose")
+async def submit_remediation_request(
+    request: Request,
+    payload: RemediationRequestPayload,
+    signature: str | None = Header(default=None, alias="X-Himaya-Signature"),
+    session: AsyncSession = Depends(get_public_schema_session),
+    current_agent: dict = Depends(get_current_agent),
+):
+    _require_valid_signature(await request.body(), signature, current_agent)
+    record = await store_remediation_request(
+        session, payload, current_agent["tenant_schema"], current_agent["agent_id"]
+    )
+    await session.commit()
+    return api_response(data={"request_id": str(record.id), "status": record.status})
+
+
+@router.get("/remediation/approved")
+async def get_approved_remediations(
+    session: AsyncSession = Depends(get_public_schema_session),
+    current_agent: dict = Depends(get_current_agent),
+):
+    records = (
+        await session.execute(
+            select(RemediationRequestRecord).where(
+                RemediationRequestRecord.tenant_schema == current_agent["tenant_schema"],
+                RemediationRequestRecord.agent_id == current_agent["agent_id"],
+                RemediationRequestRecord.status == "approved",
+                RemediationRequestRecord.expires_at > datetime.now(UTC),
+            )
+        )
+    ).scalars().all()
+    return api_response(
+        data=[
+            {
+                "id": str(record.id),
+                "finding": record.finding,
+                "remediation_type": record.remediation_type,
+                "risk_level": record.risk_level,
+                "steps": record.steps,
+                "rollback_steps": record.rollback_steps,
+                "impact": record.impact,
+                "downtime_estimate": record.downtime_estimate,
+                "expected_after": record.expected_after,
+                "expires_at": record.expires_at.isoformat(),
+            }
+            for record in records
+        ]
+    )
+
+
+@router.post("/remediation/result")
+async def submit_remediation_result(
+    request: Request,
+    payload: RemediationResultPayload,
+    signature: str | None = Header(default=None, alias="X-Himaya-Signature"),
+    session: AsyncSession = Depends(get_public_schema_session),
+    current_agent: dict = Depends(get_current_agent),
+):
+    _require_valid_signature(await request.body(), signature, current_agent)
+    record = await store_remediation_result(
+        session, payload, current_agent["tenant_schema"], current_agent["agent_id"]
+    )
+    await session.commit()
+    return api_response(data={"request_id": str(record.id), "status": record.status})

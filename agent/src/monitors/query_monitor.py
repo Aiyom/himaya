@@ -12,8 +12,9 @@ class QueryMonitor(BaseMonitor):
     async def collect(self, connector: BaseConnector) -> list[dict]:
         try:
             rows = await connector.execute_query(
-                "SELECT userid, query, calls, rows, total_exec_time, mean_exec_time "
-                "FROM pg_stat_statements ORDER BY calls DESC LIMIT 100"
+                "SELECT s.userid, r.rolname AS user_name, s.query, s.calls, s.rows, "
+                "s.total_exec_time, s.mean_exec_time FROM pg_stat_statements s "
+                "LEFT JOIN pg_roles r ON r.oid = s.userid ORDER BY s.calls DESC LIMIT 100"
             )
             self.available = True
         except Exception:

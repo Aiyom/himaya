@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, Field, model_validator
 
 class AgentTokenRequest(BaseModel):
@@ -74,7 +76,7 @@ class ScanReport(BaseModel):
 class AuditFindingPayload(BaseModel):
     auditor: str = Field(max_length=50)
     check_name: str = Field(max_length=100)
-    status: str = Field(max_length=30)
+    status: Literal["pass", "fail", "info", "error", "manual"]
     severity: str = Field(max_length=30)
     detail: str = Field(max_length=2000)
     evidence: dict = Field(default_factory=dict)
@@ -119,3 +121,37 @@ class HeartbeatPayload(BaseModel):
     agent_id: str
     timestamp: str
     metrics: dict = Field(default_factory=dict)
+
+
+class RemediationStepPayload(BaseModel):
+    description: str = Field(max_length=500)
+    sql: str = Field(max_length=4000)
+
+
+class RemediationRequestPayload(BaseModel):
+    id: str
+    agent_id: str
+    finding: AuditFindingPayload
+    remediation_type: str = Field(max_length=100)
+    risk_level: int = Field(ge=1, le=4)
+    steps: list[RemediationStepPayload]
+    rollback_steps: list[RemediationStepPayload]
+    dry_run_result: str | None = Field(default=None, max_length=4000)
+    impact: str = Field(max_length=2000)
+    downtime_estimate: str = Field(max_length=255)
+    expected_after: str = Field(max_length=2000)
+    status: Literal["pending_approval"]
+    created_at: str
+    expires_at: str
+    approved_by: str | None = None
+    approved_at: str | None = None
+
+
+class RemediationResultPayload(BaseModel):
+    request_id: str
+    status: Literal["success", "failed", "rolled_back", "rollback_failed"]
+    before: dict = Field(default_factory=dict)
+    after: dict = Field(default_factory=dict)
+    error: str | None = Field(default=None, max_length=4000)
+    executed_at: str
+    signature: str = ""
