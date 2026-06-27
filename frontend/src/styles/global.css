@@ -1,5 +1,4 @@
 html, body, #root { min-height: 100%; margin: 0; }
-html { direction: rtl; }
 body { background: #f7f8f6; color: #14201b; font-family: 'IBM Plex Sans Arabic', Tahoma, Arial, sans-serif; line-height: 1.6; }
 * { box-sizing: border-box; }
 .app-shell { min-height: 100vh; display: grid; grid-template-columns: 260px 1fr; }
@@ -24,7 +23,7 @@ body { background: #f7f8f6; color: #14201b; font-family: 'IBM Plex Sans Arabic',
 .heat.level-3 { background: #fff7ed; border-color: #d97706; }
 .form { max-width: 720px; display: grid; gap: 14px; }
 .auth-page { min-height: 100vh; width: 100%; padding: 76px 24px 24px; background: #f7f8f6; position: relative; }
-.auth-language-switcher { position: absolute; inset-block-start: 20px; inset-inline-end: 24px; }
+.auth-language-switcher { position: absolute; inset-block-start: 20px; inset-inline-start: 24px; }
 .language-button-nav { justify-content: flex-start; }
 .auth-panel { width: min(440px, 100%); }
 .table-scroll { overflow-x: auto; min-width: 0; }
