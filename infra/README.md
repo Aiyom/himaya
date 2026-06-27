@@ -37,3 +37,18 @@ docker compose --env-file infra/.env -f infra/docker-compose.yml exec backend \
 The command is idempotent. Platform administrators can access `/admin` and view
 aggregated client-company metadata. Client accounts cannot access these endpoints
 and remain restricted to their own tenant.
+
+## Continuous local agents
+
+After adding the three agent keys and database passwords to `infra/.env`, start
+the hardened background agents with the `agents` profile:
+
+```bash
+docker compose --env-file infra/.env -f infra/docker-compose.yml \
+  --profile agents up --build -d
+```
+
+Each agent performs a discovery and compliance audit immediately at startup,
+repeats the full cycle according to `AGENT_SCAN_SCHEDULE`, and sends heartbeat
+metrics every `AGENT_MONITOR_INTERVAL` seconds. Agents are read-only and never
+perform remediation without a separate approval workflow.

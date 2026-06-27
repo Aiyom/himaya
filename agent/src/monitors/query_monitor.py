@@ -7,6 +7,7 @@ from src.monitors.base import BaseMonitor
 class QueryMonitor(BaseMonitor):
     def __init__(self, pii_tables: list[str] | None = None):
         self._pii_tables = [table.lower() for table in (pii_tables or [])]
+        self.available = False
 
     async def collect(self, connector: BaseConnector) -> list[dict]:
         try:
@@ -14,7 +15,9 @@ class QueryMonitor(BaseMonitor):
                 "SELECT userid, query, calls, rows, total_exec_time, mean_exec_time "
                 "FROM pg_stat_statements ORDER BY calls DESC LIMIT 100"
             )
+            self.available = True
         except Exception:
+            self.available = False
             rows = []
 
         events = []

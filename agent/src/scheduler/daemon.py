@@ -39,8 +39,22 @@ class AgentDaemon:
         if self._scheduler is None or CronTrigger is None or IntervalTrigger is None:
             raise RuntimeError("apscheduler is not installed")
         cron_parts = self._parse_cron(self._scan_schedule)
-        self._scheduler.add_job(self._scan_callback, trigger=CronTrigger(**cron_parts), id="discovery_scan", name="Discovery Scan")
-        self._scheduler.add_job(self._monitor_callback, trigger=IntervalTrigger(seconds=self._monitor_interval), id="continuous_monitor", name="Continuous Monitor")
+        self._scheduler.add_job(
+            self._scan_callback,
+            trigger=CronTrigger(**cron_parts),
+            id="full_security_scan",
+            name="Full Security and Compliance Scan",
+            coalesce=True,
+            max_instances=1,
+        )
+        self._scheduler.add_job(
+            self._monitor_callback,
+            trigger=IntervalTrigger(seconds=self._monitor_interval),
+            id="continuous_monitor",
+            name="Continuous Monitor",
+            coalesce=True,
+            max_instances=1,
+        )
         logger.info("daemon_setup", scan_schedule=self._scan_schedule, monitor_interval=self._monitor_interval)
 
     def start(self) -> None:

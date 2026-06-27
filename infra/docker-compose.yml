@@ -93,6 +93,93 @@ services:
       - himaya-internal
     restart: unless-stopped
 
+  agent-seolift:
+    profiles: ["agents"]
+    build:
+      context: ../agent
+      dockerfile: Dockerfile
+    environment:
+      HIMAYA_API_URL: http://backend:8000
+      HIMAYA_AGENT_KEY: ${SEOLIFT_AGENT_KEY:-}
+      AGENT_MODE: daemon
+      SCAN_SCHEDULE: ${AGENT_SCAN_SCHEDULE:-0 2 * * *}
+      MONITOR_INTERVAL: ${AGENT_MONITOR_INTERVAL:-60}
+      SCAN_TARGET_1_TYPE: postgresql
+      SCAN_TARGET_1_HOST: host.docker.internal
+      SCAN_TARGET_1_PORT: ${SEOLIFT_DB_PORT:-5435}
+      SCAN_TARGET_1_DB: ${SEOLIFT_DB_NAME:-seolift}
+      SCAN_TARGET_1_USER: ${SEOLIFT_DB_USER:-postgres}
+      SCAN_TARGET_1_PASSWORD: ${SEOLIFT_DB_PASSWORD:-}
+      SCAN_TARGET_1_SSL: prefer
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [himaya-internal]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    read_only: true
+    tmpfs: ["/tmp:noexec,nosuid,size=32m"]
+    restart: unless-stopped
+
+  agent-search-data:
+    profiles: ["agents"]
+    build:
+      context: ../agent
+      dockerfile: Dockerfile
+    environment:
+      HIMAYA_API_URL: http://backend:8000
+      HIMAYA_AGENT_KEY: ${SEARCH_DATA_AGENT_KEY:-}
+      AGENT_MODE: daemon
+      SCAN_SCHEDULE: ${AGENT_SCAN_SCHEDULE:-0 2 * * *}
+      MONITOR_INTERVAL: ${AGENT_MONITOR_INTERVAL:-60}
+      SCAN_TARGET_1_TYPE: postgresql
+      SCAN_TARGET_1_HOST: host.docker.internal
+      SCAN_TARGET_1_PORT: ${SEARCH_DATA_DB_PORT:-5436}
+      SCAN_TARGET_1_DB: ${SEARCH_DATA_DB_NAME:-search_data}
+      SCAN_TARGET_1_USER: ${SEARCH_DATA_DB_USER:-postgres}
+      SCAN_TARGET_1_PASSWORD: ${SEARCH_DATA_DB_PASSWORD:-}
+      SCAN_TARGET_1_SSL: prefer
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [himaya-internal]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    read_only: true
+    tmpfs: ["/tmp:noexec,nosuid,size=32m"]
+    restart: unless-stopped
+
+  agent-wallex-lost:
+    profiles: ["agents"]
+    build:
+      context: ../agent
+      dockerfile: Dockerfile
+    environment:
+      HIMAYA_API_URL: http://backend:8000
+      HIMAYA_AGENT_KEY: ${WALLEX_LOST_AGENT_KEY:-}
+      AGENT_MODE: daemon
+      SCAN_SCHEDULE: ${AGENT_SCAN_SCHEDULE:-0 2 * * *}
+      MONITOR_INTERVAL: ${AGENT_MONITOR_INTERVAL:-60}
+      SCAN_TARGET_1_TYPE: postgresql
+      SCAN_TARGET_1_HOST: host.docker.internal
+      SCAN_TARGET_1_PORT: ${WALLEX_LOST_DB_PORT:-5433}
+      SCAN_TARGET_1_DB: ${WALLEX_LOST_DB_NAME:-wallexlost}
+      SCAN_TARGET_1_USER: ${WALLEX_LOST_DB_USER:-postgres}
+      SCAN_TARGET_1_PASSWORD: ${WALLEX_LOST_DB_PASSWORD:-}
+      SCAN_TARGET_1_SSL: prefer
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [himaya-internal]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    read_only: true
+    tmpfs: ["/tmp:noexec,nosuid,size=32m"]
+    restart: unless-stopped
+
 volumes:
   postgres_data:
   redis_data:

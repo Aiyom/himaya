@@ -23,7 +23,11 @@ class ConfigAuditor(BaseAuditor):
     async def _check_audit_logging(self, connector: BaseConnector) -> AuditFinding:
         try:
             rows = await connector.execute_query("SHOW log_statement")
-            value = rows[0].get("setting", "none") if rows else "none"
+            value = (
+                rows[0].get("setting", rows[0].get("log_statement", "none"))
+                if rows
+                else "none"
+            )
             passed = value in ("all", "mod", "ddl")
             return AuditFinding("config", "audit_logging", "pass" if passed else "fail", "info" if passed else "high", f"log_statement = {value}", {"log_statement": value}, ["ECC 2-6-1"])
         except Exception as exc:
@@ -42,7 +46,11 @@ class ConfigAuditor(BaseAuditor):
     async def _check_listen_addresses(self, connector: BaseConnector) -> AuditFinding:
         try:
             rows = await connector.execute_query("SHOW listen_addresses")
-            value = rows[0].get("setting", "localhost") if rows else "localhost"
+            value = (
+                rows[0].get("setting", rows[0].get("listen_addresses", "localhost"))
+                if rows
+                else "localhost"
+            )
             passed = value != "*"
             return AuditFinding("config", "listen_addresses", "pass" if passed else "fail", "info" if passed else "critical", f"listen_addresses = {value}", {"listen_addresses": value}, ["ECC 2-1-3"])
         except Exception as exc:
@@ -51,7 +59,11 @@ class ConfigAuditor(BaseAuditor):
     async def _check_statement_timeout(self, connector: BaseConnector) -> AuditFinding:
         try:
             rows = await connector.execute_query("SHOW statement_timeout")
-            value = rows[0].get("setting", "0") if rows else "0"
+            value = (
+                rows[0].get("setting", rows[0].get("statement_timeout", "0"))
+                if rows
+                else "0"
+            )
             passed = value != "0"
             return AuditFinding("config", "statement_timeout", "pass" if passed else "fail", "info" if passed else "warning", f"statement_timeout = {value}", {"statement_timeout": value}, ["ECC 2-1-3"])
         except Exception as exc:

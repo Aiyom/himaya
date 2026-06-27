@@ -47,3 +47,16 @@ async def test_password_encryption_md5_fail():
     finding = next(f for f in result.findings if f.check_name == "password_encryption")
     assert finding.status == "fail"
     assert finding.severity == "high"
+
+
+@pytest.mark.asyncio
+async def test_password_encryption_reads_native_show_column():
+    connector = AsyncMock()
+    connector.execute_query.side_effect = lambda sql, **kw: (
+        [{"password_encryption": "scram-sha-256"}]
+        if "password_encryption" in sql
+        else []
+    )
+    result = await AccessAuditor().audit(connector)
+    finding = next(f for f in result.findings if f.check_name == "password_encryption")
+    assert finding.status == "pass"

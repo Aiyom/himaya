@@ -40,7 +40,11 @@ class AccessAuditor(BaseAuditor):
     async def _check_password_encryption(self, connector: BaseConnector) -> AuditFinding:
         try:
             rows = await connector.execute_query("SHOW password_encryption")
-            value = rows[0].get("setting", "unknown") if rows else "unknown"
+            value = (
+                rows[0].get("setting", rows[0].get("password_encryption", "unknown"))
+                if rows
+                else "unknown"
+            )
             passed = value == "scram-sha-256"
             return AuditFinding(
                 "access",

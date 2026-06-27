@@ -141,6 +141,7 @@ class ComplianceReport:
     agent_id: str
     timestamp: str
     frameworks: list[FrameworkScore]
+    audit_findings: list[AuditFinding]
     control_results: list[ControlResult]
     top_risks: list[Risk] = field(default_factory=list)
     recommendations: list[Recommendation] = field(default_factory=list)

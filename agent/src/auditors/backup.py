@@ -15,7 +15,11 @@ class BackupAuditor(BaseAuditor):
     async def _check_wal_archiving(self, connector: BaseConnector) -> AuditFinding:
         try:
             rows = await connector.execute_query("SHOW archive_mode")
-            value = rows[0].get("setting", "off") if rows else "off"
+            value = (
+                rows[0].get("setting", rows[0].get("archive_mode", "off"))
+                if rows
+                else "off"
+            )
             passed = value == "on"
             return AuditFinding("backup", "wal_archiving", "pass" if passed else "fail", "info" if passed else "high", f"WAL archiving: {value}", {"archive_mode": value}, ["ECC 2-8-1"])
         except Exception as exc:

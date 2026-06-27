@@ -28,3 +28,17 @@ async def test_collect_filters_by_pii_tables():
     ]
     events = await QueryMonitor(pii_tables=["customers"]).collect(connector)
     assert isinstance(events, list)
+
+
+@pytest.mark.asyncio
+async def test_availability_tracks_query_result():
+    connector = AsyncMock()
+    connector.execute_query.return_value = []
+    monitor = QueryMonitor()
+
+    assert await monitor.collect(connector) == []
+    assert monitor.available is True
+
+    connector.execute_query.side_effect = RuntimeError("extension unavailable")
+    assert await monitor.collect(connector) == []
+    assert monitor.available is False

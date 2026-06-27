@@ -57,7 +57,14 @@ class EncryptionAuditor(BaseAuditor):
     async def _check_ssl_version(self, connector: BaseConnector) -> AuditFinding:
         try:
             rows = await connector.execute_query("SHOW ssl_min_protocol_version")
-            value = rows[0].get("setting", "unknown") if rows else "unknown"
+            value = (
+                rows[0].get(
+                    "setting",
+                    rows[0].get("ssl_min_protocol_version", "unknown"),
+                )
+                if rows
+                else "unknown"
+            )
             passed = value in ("TLSv1.2", "TLSv1.3")
             return AuditFinding(
                 auditor="encryption",

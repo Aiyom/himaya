@@ -69,3 +69,53 @@ class ScanReport(BaseModel):
         if self.tables and not self.database_type:
             raise ValueError("database_type is required for nested agent reports")
         return self
+
+
+class AuditFindingPayload(BaseModel):
+    auditor: str = Field(max_length=50)
+    check_name: str = Field(max_length=100)
+    status: str = Field(max_length=30)
+    severity: str = Field(max_length=30)
+    detail: str = Field(max_length=2000)
+    evidence: dict = Field(default_factory=dict)
+    controls: list[str] = Field(default_factory=list)
+
+
+class FrameworkScorePayload(BaseModel):
+    framework: str = Field(max_length=100)
+    total_controls: int = Field(ge=0)
+    automatable: int = Field(ge=0)
+    manual: int = Field(ge=0)
+    passed: int = Field(ge=0)
+    failed: int = Field(ge=0)
+    score_percent: float = Field(ge=0, le=100)
+
+
+class ComplianceReportPayload(BaseModel):
+    agent_id: str
+    timestamp: str
+    frameworks: list[FrameworkScorePayload]
+    audit_findings: list[AuditFindingPayload]
+    control_results: list[dict] = Field(default_factory=list)
+    top_risks: list[dict] = Field(default_factory=list)
+    recommendations: list[dict] = Field(default_factory=list)
+    delta: dict = Field(default_factory=dict)
+    signature: str = ""
+
+
+class MonitorEventPayload(BaseModel):
+    agent_id: str
+    timestamp: str
+    event_type: str = Field(max_length=100)
+    severity: str = Field(max_length=30)
+    risk_score: int = Field(ge=0, le=100)
+    details: dict = Field(default_factory=dict)
+    related_controls: list[str] = Field(default_factory=list)
+    recommended_action: str = Field(default="Review and investigate", max_length=2000)
+    signature: str = ""
+
+
+class HeartbeatPayload(BaseModel):
+    agent_id: str
+    timestamp: str
+    metrics: dict = Field(default_factory=dict)

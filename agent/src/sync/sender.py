@@ -33,8 +33,8 @@ class Sender:
     async def send_remediation_result(self, payload: str, signature: str) -> bool:
         return await self._post("/agent-api/v1/remediation/result", payload, signature)
 
-    async def send_heartbeat(self, payload: str) -> bool:
-        return await self._post("/agent-api/v1/heartbeat", payload, "")
+    async def send_heartbeat(self, payload: str, signature: str) -> bool:
+        return await self._post("/agent-api/v1/heartbeat", payload, signature)
 
     async def _post(self, path: str, payload: str, signature: str) -> bool:
         try:
