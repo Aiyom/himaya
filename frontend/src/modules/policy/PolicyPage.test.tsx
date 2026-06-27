@@ -9,6 +9,10 @@ vi.mock('@/hooks/useApi', () => ({
     isPending: false,
     data: null,
   }),
+  useApiQuery: () => ({
+    data: [],
+    refetch: vi.fn(),
+  }),
 }));
 
 describe('PolicyPage', () => {

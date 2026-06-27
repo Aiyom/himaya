@@ -1,4 +1,7 @@
-from pydantic import BaseModel, Field
+import uuid
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class PolicyGenerateRequest(BaseModel):
@@ -12,3 +15,16 @@ class PolicyGenerateResponse(BaseModel):
     title: str
     language: str = "ar"
     content: str
+    source: str = "template"
+
+
+class PolicyHistoryItem(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    policy_type: str
+    title: str
+    company_name: str
+    sector: str
+    source: str
+    created_at: datetime

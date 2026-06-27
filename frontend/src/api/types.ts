@@ -53,7 +53,26 @@ export type DiscoveryLatest = {
   tables: DiscoveryTable[];
 };
 
-export type PolicyResponse = { title: string; language: string; content: string };
+export type PolicyResponse = {
+  id: string;
+  title: string;
+  language: string;
+  content: string;
+  source: 'jais' | 'template';
+  policy_type: string;
+  company_name: string;
+  sector: string;
+  created_at: string;
+};
+
+export type PolicyHistoryItem = {
+  id: string;
+  title: string;
+  policy_type: string;
+  source: 'jais' | 'template';
+  company_name: string;
+  created_at: string;
+};
 
 export type RopaActivity = {
   id: string;
