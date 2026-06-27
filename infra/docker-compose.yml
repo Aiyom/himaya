@@ -2,18 +2,18 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: himaya
-      POSTGRES_USER: himaya
+      POSTGRES_DB: ${POSTGRES_DB:-himaya}
+      POSTGRES_USER: ${POSTGRES_USER:-himaya}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-himaya_dev}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./scripts/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh
     networks:
       - himaya-internal
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U himaya"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-himaya} -d ${POSTGRES_DB:-himaya}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -22,7 +22,7 @@ services:
     image: redis:7-alpine
     command: redis-server --requirepass ${REDIS_PASSWORD:-himaya_dev}
     ports:
-      - "6379:6379"
+      - "${REDIS_PORT:-6379}:6379"
     volumes:
       - redis_data:/data
     networks:
@@ -33,14 +33,13 @@ services:
       timeout: 5s
       retries: 5
 
-  backend:
+  migrate:
     build:
       context: ..
       dockerfile: infra/docker/backend.Dockerfile
-    ports:
-      - "8000:8000"
-    environment:
-      DATABASE_URL: postgresql+asyncpg://himaya:${POSTGRES_PASSWORD:-himaya_dev}@postgres:5432/himaya
+    command: ["alembic", "upgrade", "head"]
+    environment: &backend-environment
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-himaya}:${POSTGRES_PASSWORD:-himaya_dev}@postgres:5432/${POSTGRES_DB:-himaya}
       REDIS_URL: redis://:${REDIS_PASSWORD:-himaya_dev}@redis:6379/0
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-only-change-in-prod-must-be-32-chars-long}
       AGENT_JWT_SECRET_KEY: ${AGENT_JWT_SECRET_KEY:-dev-agent-change-in-prod-must-be-32-chars}
@@ -50,7 +49,45 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    networks:
+      - himaya-internal
+    restart: "no"
+
+  backend:
+    build:
+      context: ..
+      dockerfile: infra/docker/backend.Dockerfile
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    environment: *backend-environment
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
       redis:
+        condition: service_healthy
+    networks:
+      - himaya-internal
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: infra/docker/frontend.Dockerfile
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      backend:
         condition: service_healthy
     networks:
       - himaya-internal
