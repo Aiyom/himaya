@@ -15,7 +15,7 @@ from src.monitors.anomaly_detector import AccessProfile, AnomalyDetector, calcul
 from src.pipeline import DiscoveryPipeline
 from src.remediation.engine import RemediationEngine
 from src.report import serialize_report
-from src.sync.signing import verify_signature
+from src.sync.signing import derive_signing_key, verify_signature
 
 
 @pytest.fixture
@@ -53,7 +53,11 @@ async def test_full_discovery_pipeline(mock_connector):
     assert report.summary.pii_columns_found > 0
     assert len(report.signature) == 64
     payload = serialize_report(report)
-    assert verify_signature(payload, report.signature, "hk_live_integration_test_key")
+    assert verify_signature(
+        payload,
+        report.signature,
+        derive_signing_key("hk_live_integration_test_key"),
+    )
     assert "+966501234567" not in payload
     assert "1234567890" not in payload
 

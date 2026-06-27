@@ -5,6 +5,7 @@ class UserRegisterRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=12, max_length=128)
     full_name: str = Field(min_length=1, max_length=255)
+    company_name: str = Field(min_length=2, max_length=255)
 
 class UserLoginRequest(BaseModel):
     email: EmailStr
@@ -12,6 +13,7 @@ class UserLoginRequest(BaseModel):
 
 class MFAVerifyRequest(BaseModel):
     code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+    mfa_token: str
 
 class TokenResponse(BaseModel):
     access_token: str

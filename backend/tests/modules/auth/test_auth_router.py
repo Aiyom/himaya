@@ -2,6 +2,7 @@ import uuid
 from types import SimpleNamespace
 
 import pytest
+from fastapi import Response
 from httpx import ASGITransport, AsyncClient
 
 
@@ -67,6 +68,7 @@ async def test_register_returns_access_token_and_sets_refresh_cookie(auth_client
             "email": "test@example.com",
             "password": "correct-horse-battery-staple",
             "full_name": "Test User",
+            "company_name": "Test Company",
         },
     )
     assert resp.status_code == 200
@@ -117,3 +119,89 @@ async def test_me_rejects_expired_token(auth_client: AsyncClient):
         headers={"Authorization": f"Bearer {token}"},
     )
     assert resp.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_login_returns_mfa_challenge_for_enabled_user(
+    auth_client: AsyncClient,
+    monkeypatch,
+):
+    import app.modules.auth.router as auth_router_module
+
+    user = SimpleNamespace(
+        id=uuid.uuid4(),
+        tenant_id=uuid.uuid4(),
+        mfa_enabled=True,
+        mfa_secret="JBSWY3DPEHPK3PXP",
+    )
+
+    async def fake_authenticate(session, email, password):
+        return user
+
+    async def fake_get_tenant(session, tenant_id):
+        return SimpleNamespace(schema_name="tenant_abc123def456")
+
+    monkeypatch.setattr(auth_router_module, "authenticate_user", fake_authenticate)
+    monkeypatch.setattr(auth_router_module, "_get_tenant_by_id", fake_get_tenant)
+
+    response = await auth_client.post(
+        "/api/v1/auth/login",
+        json={"email": "test@example.com", "password": "correct-horse-battery-staple"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["data"]["requires_mfa"] is True
+    assert response.json()["data"]["mfa_token"]
+    assert "access_token" not in response.json()["data"]
+
+
+@pytest.mark.asyncio
+async def test_verify_mfa_returns_tokens(monkeypatch):
+    import app.modules.auth.router as auth_router_module
+    from app.modules.auth.schemas import MFAVerifyRequest
+
+    user = SimpleNamespace(
+        id=uuid.uuid4(),
+        email="test@example.com",
+        full_name="Test User",
+        role="member",
+        tenant_id=uuid.uuid4(),
+        mfa_enabled=True,
+        mfa_secret="JBSWY3DPEHPK3PXP",
+    )
+
+    class FakeResult:
+        def scalar_one_or_none(self):
+            return user
+
+    class FakeSession:
+        async def execute(self, statement):
+            return FakeResult()
+
+    async def fake_get_tenant(session, tenant_id):
+        return SimpleNamespace(schema_name="tenant_abc123def456")
+
+    monkeypatch.setattr(
+        auth_router_module.jwt,
+        "decode",
+        lambda *args, **kwargs: {"sub": str(user.id), "type": "mfa"},
+    )
+    monkeypatch.setattr(auth_router_module, "verify_mfa_code", lambda secret, code: True)
+    monkeypatch.setattr(auth_router_module, "_get_tenant_by_id", fake_get_tenant)
+    monkeypatch.setattr(
+        auth_router_module,
+        "create_tokens_for_user",
+        lambda current_user, tenant_schema: {
+            "access_token": "access-token",
+            "refresh_token": "refresh-token",
+        },
+    )
+
+    result = await auth_router_module.verify_mfa(
+        MFAVerifyRequest(code="123456", mfa_token="challenge"),
+        Response(),
+        FakeSession(),
+    )
+
+    assert result["data"]["access_token"] == "access-token"
+    assert result["data"]["user"]["email"] == "test@example.com"

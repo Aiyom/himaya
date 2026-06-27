@@ -1,0 +1,36 @@
+{
+  "app": { "name": "حماية", "tagline": "منصة الامتثال لنظام حماية البيانات الشخصية" },
+  "nav": { "dashboard": "لوحة المعلومات", "discovery": "اكتشاف البيانات", "policy": "مولد السياسات", "ropa": "سجل الأنشطة", "settings": "الإعدادات", "logout": "تسجيل الخروج" },
+  "auth": {
+    "login": "تسجيل الدخول",
+    "register": "إنشاء حساب",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "confirmPassword": "تأكيد كلمة المرور",
+    "companyName": "اسم الشركة",
+    "fullName": "الاسم الكامل",
+    "loginButton": "دخول",
+    "registerButton": "تسجيل",
+    "noAccount": "ليس لديك حساب؟",
+    "hasAccount": "لديك حساب بالفعل؟",
+    "mfa": { "title": "أدخل رمز التحقق", "code": "رمز التحقق", "verify": "تحقق" },
+    "errors": {
+      "invalidEmail": "البريد الإلكتروني غير صالح",
+      "passwordRequired": "كلمة المرور مطلوبة",
+      "invalidMfa": "الرمز يجب أن يتكون من 6 أرقام",
+      "loginFailed": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
+      "mfaFailed": "رمز التحقق غير صحيح",
+      "companyRequired": "اسم الشركة مطلوب",
+      "nameRequired": "الاسم مطلوب",
+      "weakPassword": "كلمة المرور يجب أن تكون 12 حرفاً على الأقل",
+      "passwordMismatch": "كلمات المرور غير متطابقة",
+      "registerFailed": "فشل إنشاء الحساب"
+    }
+  },
+  "dashboard": { "title": "نظرة عامة", "totalScans": "عمليات المسح", "piiFound": "بيانات شخصية", "complianceScore": "نسبة الامتثال", "agents": "الوكلاء", "highRisk": "عالي الخطورة" },
+  "discovery": { "title": "اكتشاف البيانات الشخصية", "heatmap": "خريطة البيانات", "scanResults": "نتائج المسح", "tables": "الجداول", "columns": "الأعمدة", "piiType": "نوع البيانات", "confidence": "الثقة", "ncaLevel": "تصنيف NCA", "rowCount": "عدد السجلات", "noScans": "لا توجد نتائج مسح بعد" },
+  "policy": { "title": "مولد السياسات", "generate": "توليد", "preview": "معاينة", "download": "تنزيل", "companyName": "اسم الشركة", "sector": "القطاع", "dataCategories": "فئات البيانات", "types": { "privacy": "سياسة الخصوصية", "consent": "نموذج الموافقة", "retention": "سياسة الاحتفاظ", "incident": "الاستجابة للحوادث", "employee": "إشعار الموظفين" } },
+  "ropa": { "title": "سجل أنشطة المعالجة", "newActivity": "نشاط جديد", "addActivity": "إضافة نشاط", "name": "النشاط", "purpose": "الغرض", "legalBasis": "الأساس النظامي", "retention": "مدة الاحتفاظ", "recipients": "المستلمون", "dataCategories": "فئات البيانات", "save": "حفظ" },
+  "settings": { "title": "الإعدادات", "agentManagement": "إدارة الوكلاء", "profile": "الملف الشخصي" },
+  "common": { "loading": "جار التحميل", "error": "حدث خطأ", "empty": "لا توجد بيانات", "noData": "لا توجد بيانات", "refresh": "تحديث" }
+}

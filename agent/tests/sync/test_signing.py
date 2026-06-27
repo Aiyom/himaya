@@ -1,6 +1,12 @@
 import json
 
-from src.sync.signing import sign_payload, verify_signature
+from src.sync.signing import derive_signing_key, sign_payload, verify_signature
+
+
+def test_derive_signing_key_returns_sha256_hex():
+    key = derive_signing_key("hk_live_testkey123")
+    assert len(key) == 64
+    assert key == derive_signing_key("hk_live_testkey123")
 
 
 def test_sign_payload_returns_hex():

@@ -7,6 +7,10 @@ from app.core.logging import setup_logging
 from app.core.middleware import SecurityHeadersMiddleware
 from app.agent_api.router import router as agent_router
 from app.modules.auth.router import router as auth_router
+from app.modules.dashboard.router import router as dashboard_router
+from app.modules.discovery.router import router as discovery_router
+from app.modules.policy.router import router as policy_router
+from app.modules.ropa.router import router as ropa_router
 
 
 def create_app() -> FastAPI:
@@ -34,6 +38,10 @@ def create_app() -> FastAPI:
 
     app.include_router(auth_router)
     app.include_router(agent_router)
+    app.include_router(dashboard_router)
+    app.include_router(discovery_router)
+    app.include_router(policy_router)
+    app.include_router(ropa_router)
 
     @app.get("/api/v1/health")
     async def health():

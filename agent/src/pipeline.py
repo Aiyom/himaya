@@ -9,7 +9,7 @@ from src.detectors.confidence import calculate_confidence
 from src.detectors.regex_detector import SAUDI_PATTERNS
 from src.models import ColumnScan, PIIDetection, ScanReport, TableInfo, TableScan
 from src.report import build_scan_report, serialize_report
-from src.sync.signing import sign_payload
+from src.sync.signing import derive_signing_key, sign_payload
 
 logger = structlog.get_logger()
 classifier = NCAClassifier()
@@ -55,7 +55,7 @@ class DiscoveryPipeline:
             tables=table_scans,
         )
         payload = serialize_report(report)
-        report.signature = sign_payload(payload, self._agent_key)
+        report.signature = sign_payload(payload, derive_signing_key(self._agent_key))
 
         logger.info(
             "discovery_complete",

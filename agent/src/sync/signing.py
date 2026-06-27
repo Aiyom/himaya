@@ -4,6 +4,10 @@ import hashlib
 import hmac
 
 
+def derive_signing_key(agent_key: str) -> str:
+    return hashlib.sha256(agent_key.encode("utf-8")).hexdigest()
+
+
 def sign_payload(payload: str, key: str) -> str:
     return hmac.new(
         key.encode("utf-8"),

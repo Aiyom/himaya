@@ -12,8 +12,18 @@ def test_password_valid():
 
 def test_register_request_validates_email():
     with pytest.raises(Exception):
-        UserRegisterRequest(email="not-an-email", password="correct-horse-battery-staple", full_name="Test User")
+        UserRegisterRequest(
+            email="not-an-email",
+            password="correct-horse-battery-staple",
+            full_name="Test User",
+            company_name="Test Company",
+        )
 
 def test_register_request_valid():
-    req = UserRegisterRequest(email="test@example.com", password="correct-horse-battery-staple", full_name="Test User")
+    req = UserRegisterRequest(
+        email="test@example.com",
+        password="correct-horse-battery-staple",
+        full_name="Test User",
+        company_name="Test Company",
+    )
     assert req.email == "test@example.com"

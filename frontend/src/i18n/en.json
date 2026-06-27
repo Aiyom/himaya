@@ -1,0 +1,36 @@
+{
+  "app": { "name": "Himaya", "tagline": "PDPL Compliance Platform" },
+  "nav": { "dashboard": "Dashboard", "discovery": "Data Discovery", "policy": "Policy Generator", "ropa": "ROPA Registry", "settings": "Settings", "logout": "Logout" },
+  "auth": {
+    "login": "Login",
+    "register": "Create account",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "companyName": "Company name",
+    "fullName": "Full name",
+    "loginButton": "Login",
+    "registerButton": "Register",
+    "noAccount": "No account?",
+    "hasAccount": "Already have an account?",
+    "mfa": { "title": "Enter the verification code", "code": "Verification code", "verify": "Verify" },
+    "errors": {
+      "invalidEmail": "Invalid email address",
+      "passwordRequired": "Password is required",
+      "invalidMfa": "The code must contain 6 digits",
+      "loginFailed": "Incorrect email or password",
+      "mfaFailed": "Incorrect verification code",
+      "companyRequired": "Company name is required",
+      "nameRequired": "Name is required",
+      "weakPassword": "Password must be at least 12 characters",
+      "passwordMismatch": "Passwords do not match",
+      "registerFailed": "Could not create the account"
+    }
+  },
+  "dashboard": { "title": "Overview", "totalScans": "Total scans", "piiFound": "Personal data", "complianceScore": "Compliance score", "agents": "Agents", "highRisk": "High risk" },
+  "discovery": { "title": "Personal Data Discovery", "heatmap": "Data map", "scanResults": "Scan results", "tables": "Tables", "columns": "Columns", "piiType": "PII type", "confidence": "Confidence", "ncaLevel": "NCA level", "rowCount": "Rows", "noScans": "No scan results yet" },
+  "policy": { "title": "Policy Generator", "generate": "Generate", "preview": "Preview", "download": "Download", "companyName": "Company name", "sector": "Sector", "dataCategories": "Data categories", "types": { "privacy": "Privacy Policy", "consent": "Consent Form", "retention": "Retention Policy", "incident": "Incident Response", "employee": "Employee Notice" } },
+  "ropa": { "title": "Processing Activities Registry", "newActivity": "New activity", "addActivity": "Add activity", "name": "Activity", "purpose": "Purpose", "legalBasis": "Legal basis", "retention": "Retention", "recipients": "Recipients", "dataCategories": "Data categories", "save": "Save" },
+  "settings": { "title": "Settings", "agentManagement": "Agent management", "profile": "Profile" },
+  "common": { "loading": "Loading", "error": "Something went wrong", "empty": "No data", "noData": "No data", "refresh": "Refresh" }
+}

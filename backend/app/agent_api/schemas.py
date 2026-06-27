@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 class AgentTokenRequest(BaseModel):
     api_key: str = Field(min_length=64, max_length=64)
@@ -14,12 +14,58 @@ class ScanReportItem(BaseModel):
     pii_type: str = Field(max_length=50)
     count: int = Field(ge=0)
     nca_level: int = Field(ge=1, le=4)
+    confidence: float = Field(default=1.0, ge=0, le=1)
     sample_detected: bool = False
+
+
+class AgentPIIDetection(BaseModel):
+    pii_type: str = Field(max_length=50)
+    detector: str = Field(max_length=100)
+    confidence: float = Field(ge=0, le=1)
+    match_count: int = Field(ge=0)
+    sample_match_rate: float = Field(ge=0, le=1)
+    nca_level: int = Field(ge=1, le=4)
+    nca_category: str = Field(max_length=255)
+
+
+class AgentColumnScan(BaseModel):
+    column_name: str = Field(max_length=255)
+    data_type: str = Field(max_length=100)
+    pii_types: list[AgentPIIDetection] = Field(default_factory=list)
+
+
+class AgentTableScan(BaseModel):
+    schema_name: str = Field(max_length=255)
+    table_name: str = Field(max_length=255)
+    row_count: int = Field(ge=0)
+    columns: list[AgentColumnScan] = Field(default_factory=list)
+
+
+class AgentScanSummary(BaseModel):
+    total_tables: int = Field(ge=0)
+    total_columns: int = Field(ge=0)
+    pii_columns_found: int = Field(ge=0)
+    by_nca_level: dict[int, int]
+    by_pii_type: dict[str, int]
+    high_risk_tables: list[str]
+
 
 class ScanReport(BaseModel):
     agent_id: str
-    scan_id: str
-    source_type: str = Field(max_length=50)
-    source_name: str = Field(max_length=255)
-    findings: list[ScanReportItem]
-    hmac_signature: str
+    scan_id: str | None = None
+    source_type: str | None = Field(default=None, max_length=50)
+    source_name: str | None = Field(default=None, max_length=255)
+    findings: list[ScanReportItem] = Field(default_factory=list)
+    hmac_signature: str = ""
+    timestamp: str | None = None
+    database_type: str | None = Field(default=None, max_length=50)
+    database_version: str | None = Field(default=None, max_length=255)
+    tables: list[AgentTableScan] = Field(default_factory=list)
+    summary: AgentScanSummary | None = None
+    signature: str = ""
+
+    @model_validator(mode="after")
+    def validate_report_shape(self):
+        if self.tables and not self.database_type:
+            raise ValueError("database_type is required for nested agent reports")
+        return self
