@@ -3,6 +3,7 @@ import uuid
 
 import jwt
 from fastapi import APIRouter, Depends, Request, Response
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -10,15 +11,17 @@ from app.core.config import get_settings
 from app.core.database import get_public_schema_session
 from app.core.dependencies import get_current_user
 from app.core.exceptions import AuthenticationError, NotFoundError
-from app.core.rate_limit import rate_limit_login
+from app.core.rate_limit import rate_limit_login, rate_limit_mfa
 from app.core.responses import api_response
-from app.core.security import create_access_token, decode_token
+from app.core.security import decode_token
+from app.core.token_blacklist import blacklist_token, is_token_blacklisted
 from app.modules.audit.service import log_audit
 from app.modules.auth.models import User
 from app.modules.auth.schemas import (
     ChangePasswordRequest,
     ForgotPasswordRequest,
     MFAConfirmRequest,
+    MFADisableRequest,
     MFAVerifyRequest,
     ResetPasswordRequest,
     UserLoginRequest,
@@ -159,7 +162,7 @@ async def login(
     )
 
 
-@router.post("/mfa/verify")
+@router.post("/mfa/verify", dependencies=[Depends(rate_limit_mfa)])
 async def verify_mfa(
     request: MFAVerifyRequest,
     response: Response,
@@ -185,11 +188,20 @@ async def verify_mfa(
     user = result.scalar_one_or_none()
     if user is None or not user.mfa_enabled or not user.mfa_secret:
         raise AuthenticationError("MFA is not configured")
+    if user.locked_until and user.locked_until > datetime.now(UTC):
+        raise AuthenticationError("Account temporarily locked. Try again later")
     if not verify_mfa_code(user.mfa_secret, request.code):
+        user.failed_login_attempts += 1
+        if user.failed_login_attempts >= 5:
+            user.locked_until = datetime.now(UTC) + timedelta(minutes=30)
+        await session.commit()
         raise AuthenticationError("Invalid MFA code")
 
+    user.failed_login_attempts = 0
+    user.locked_until = None
     tenant = await _get_tenant_by_id(session, user.tenant_id)
     tokens = create_tokens_for_user(user, tenant_schema=tenant.schema_name)
+    await session.commit()
     _set_refresh_cookie(response, tokens["refresh_token"])
     return api_response(
         data={
@@ -203,6 +215,7 @@ async def verify_mfa(
 @router.post("/refresh")
 async def refresh(
     request: Request,
+    response: Response,
     session: AsyncSession = Depends(get_public_schema_session),
 ):
     refresh_token = request.cookies.get(REFRESH_COOKIE_NAME)
@@ -217,6 +230,10 @@ async def refresh(
     if payload.get("type") != "refresh":
         raise AuthenticationError("Invalid token type")
 
+    jti = payload.get("jti")
+    if jti and await is_token_blacklisted(jti):
+        raise AuthenticationError("Refresh token has been revoked")
+
     try:
         user_id = uuid.UUID(payload["sub"])
     except (TypeError, ValueError):
@@ -226,21 +243,51 @@ async def refresh(
     user = user_result.scalar_one_or_none()
     if user is None:
         raise AuthenticationError("User not found")
+    if int(payload.get("ver", 0)) != user.session_version:
+        raise AuthenticationError("Refresh session has been revoked")
     tenant = await _get_tenant_by_id(session, user.tenant_id)
-    access_token = create_access_token(
-        user_id=str(user.id),
-        tenant_schema=tenant.schema_name,
-        role=user.role,
-    )
-    return api_response(data={"access_token": access_token, "token_type": "bearer"})
+    if jti:
+        exp = int(payload.get("exp", 0))
+        ttl = max(exp - int(datetime.now(UTC).timestamp()), 0)
+        if ttl:
+            await blacklist_token(jti, ttl)
+    tokens = create_tokens_for_user(user, tenant_schema=tenant.schema_name)
+    _set_refresh_cookie(response, tokens["refresh_token"])
+    return api_response(data={"access_token": tokens["access_token"], "token_type": "bearer"})
 
 @router.post("/logout")
 async def logout(
     req: Request,
     response: Response,
+    credentials: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False)),
     current_user: dict = Depends(get_current_user),
     session: AsyncSession = Depends(get_public_schema_session),
 ):
+    if credentials:
+        try:
+            payload = decode_token(credentials.credentials)
+            jti = payload.get("jti")
+            if jti:
+                exp = payload.get("exp", 0)
+                import time
+                ttl = max(int(exp - time.time()), 0)
+                if ttl > 0:
+                    await blacklist_token(jti, ttl)
+        except ValueError:
+            pass
+    refresh_token = req.cookies.get(REFRESH_COOKIE_NAME)
+    if refresh_token:
+        try:
+            rpayload = decode_token(refresh_token)
+            rjti = rpayload.get("jti")
+            if rjti:
+                rexp = rpayload.get("exp", 0)
+                import time
+                rttl = max(int(rexp - time.time()), 0)
+                if rttl > 0:
+                    await blacklist_token(rjti, rttl)
+        except ValueError:
+            pass
     ip = req.client.host if req.client else "unknown"
     await log_audit(session, current_user["user_id"], "logout", "user", ip)
     await session.commit()
@@ -326,6 +373,7 @@ async def mfa_enable(
     if not verify_mfa_code(user.mfa_secret, request.code):
         raise AuthenticationError("Invalid MFA code")
     user.mfa_enabled = True
+    user.session_version += 1
     ip = req.client.host if req.client else "unknown"
     await log_audit(session, current_user["user_id"], "mfa_enable", "user", ip)
     await session.commit()
@@ -334,6 +382,7 @@ async def mfa_enable(
 
 @router.post("/mfa/disable")
 async def mfa_disable(
+    request: MFADisableRequest,
     req: Request,
     current_user: dict = Depends(get_current_user),
     session: AsyncSession = Depends(get_public_schema_session),
@@ -341,10 +390,16 @@ async def mfa_disable(
     user_id = uuid.UUID(current_user["user_id"])
     result = await session.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
-    if user is None:
+    if user is None or not user.mfa_secret:
         raise AuthenticationError("User not found")
+    from app.core.security import verify_password
+    if not verify_password(request.password, user.password_hash):
+        raise AuthenticationError("Current password is incorrect")
+    if not verify_mfa_code(user.mfa_secret, request.code):
+        raise AuthenticationError("Invalid MFA code")
     user.mfa_enabled = False
     user.mfa_secret = None
+    user.session_version += 1
     ip = req.client.host if req.client else "unknown"
     await log_audit(session, current_user["user_id"], "mfa_disable", "user", ip)
     await session.commit()

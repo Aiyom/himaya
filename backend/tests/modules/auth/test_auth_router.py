@@ -5,20 +5,29 @@ import pytest
 from fastapi import Response
 from httpx import ASGITransport, AsyncClient
 
+TEST_USER_ID = uuid.UUID("11111111-1111-4111-8111-111111111111")
+
 
 @pytest.fixture
 async def auth_client(monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "postgresql+asyncpg://u:p@localhost/test")
     monkeypatch.setenv("REDIS_URL", "redis://localhost:6379/0")
-    monkeypatch.setenv("JWT_SECRET_KEY", "test-secret-key-that-is-at-least-32-chars")
-    monkeypatch.setenv("AGENT_JWT_SECRET_KEY", "agent-secret-key-that-is-at-least-32-chars")
+    monkeypatch.setenv("JWT_SECRET_KEY", "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2")
+    monkeypatch.setenv("AGENT_JWT_SECRET_KEY", "f0e1d2c3b4a5f6e7d8c9b0a1f2e3d4c5b6a7f8e9d0c1b2a3f4e5d6c7b8a9f0e1")
     monkeypatch.setenv("ENVIRONMENT", "development")
 
     from app.core.config import get_settings
 
     get_settings.cache_clear()
 
+    class FakeResult:
+        def one_or_none(self):
+            return fake_user, fake_tenant
+
     class FakeSession:
+        async def execute(self, statement):
+            return FakeResult()
+
         async def commit(self):
             return None
 
@@ -29,12 +38,13 @@ async def auth_client(monkeypatch):
     fake_tenant_id = uuid.uuid4()
     fake_tenant = SimpleNamespace(id=fake_tenant_id, schema_name="tenant_abc123def456")
     fake_user = SimpleNamespace(
-        id=uuid.uuid4(),
+        id=TEST_USER_ID,
         email="test@example.com",
         full_name="Test User",
         role="member",
         tenant_id=fake_tenant_id,
         mfa_enabled=False,
+        session_version=0,
     )
 
     async def override_session():
@@ -53,9 +63,14 @@ async def auth_client(monkeypatch):
     monkeypatch.setattr(auth_router_module, "register_user", fake_register_user)
 
     from app.main import create_app
+    from app.core.rate_limit import rate_limit_login, rate_limit_mfa
 
     app = create_app()
     app.dependency_overrides[get_public_schema_session] = override_session
+    async def bypass_rate_limit():
+        return None
+    app.dependency_overrides[rate_limit_login] = bypass_rate_limit
+    app.dependency_overrides[rate_limit_mfa] = bypass_rate_limit
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
         yield ac
 
@@ -91,7 +106,7 @@ async def test_me_with_valid_token(auth_client: AsyncClient):
     from app.core.security import create_access_token
 
     token = create_access_token(
-        user_id="user-123",
+        user_id=str(TEST_USER_ID),
         tenant_schema="tenant_abc123def456",
         role="admin",
     )
@@ -100,8 +115,8 @@ async def test_me_with_valid_token(auth_client: AsyncClient):
         headers={"Authorization": f"Bearer {token}"},
     )
     assert resp.status_code == 200
-    assert resp.json()["data"]["user_id"] == "user-123"
-    assert resp.json()["data"]["role"] == "admin"
+    assert resp.json()["data"]["user_id"] == str(TEST_USER_ID)
+    assert resp.json()["data"]["role"] == "member"
 
 
 @pytest.mark.asyncio
@@ -168,6 +183,8 @@ async def test_verify_mfa_returns_tokens(monkeypatch):
         tenant_id=uuid.uuid4(),
         mfa_enabled=True,
         mfa_secret="JBSWY3DPEHPK3PXP",
+        locked_until=None,
+        failed_login_attempts=0,
     )
 
     class FakeResult:
@@ -177,6 +194,9 @@ async def test_verify_mfa_returns_tokens(monkeypatch):
     class FakeSession:
         async def execute(self, statement):
             return FakeResult()
+
+        async def commit(self):
+            return None
 
     async def fake_get_tenant(session, tenant_id):
         return SimpleNamespace(schema_name="tenant_abc123def456")

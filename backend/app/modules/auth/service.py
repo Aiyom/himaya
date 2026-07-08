@@ -63,8 +63,14 @@ def verify_mfa_code(secret: str, code: str) -> bool:
     return totp.verify(code, valid_window=1)
 
 def create_tokens_for_user(user: User, tenant_schema: str) -> dict:
-    access_token = create_access_token(user_id=str(user.id), tenant_schema=tenant_schema, role=user.role)
-    refresh_token = create_refresh_token(user_id=str(user.id))
+    session_version = getattr(user, "session_version", 0) or 0
+    access_token = create_access_token(
+        user_id=str(user.id), tenant_schema=tenant_schema, role=user.role,
+        session_version=session_version,
+    )
+    refresh_token = create_refresh_token(
+        user_id=str(user.id), session_version=session_version
+    )
     return {"access_token": access_token, "refresh_token": refresh_token}
 
 
@@ -93,6 +99,7 @@ async def reset_password_with_token(session: AsyncSession, token: str, new_passw
     if user is None:
         raise AuthenticationError("User not found")
     user.password_hash = hash_password(new_password)
+    user.session_version += 1
     user.failed_login_attempts = 0
     user.locked_until = None
     await session.flush()
@@ -108,4 +115,5 @@ async def change_password(session: AsyncSession, user_id: str, current_password:
     if not verify_password(current_password, user.password_hash):
         raise AuthenticationError("Current password is incorrect")
     user.password_hash = hash_password(new_password)
+    user.session_version += 1
     await session.flush()

@@ -41,11 +41,13 @@ services:
     environment: &backend-environment
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-himaya}:${POSTGRES_PASSWORD:-himaya_dev}@postgres:5432/${POSTGRES_DB:-himaya}
       REDIS_URL: redis://:${REDIS_PASSWORD:-himaya_dev}@redis:6379/0
-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-only-change-in-prod-must-be-32-chars-long}
-      AGENT_JWT_SECRET_KEY: ${AGENT_JWT_SECRET_KEY:-dev-agent-change-in-prod-must-be-32-chars}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY must be set in .env}
+      AGENT_JWT_SECRET_KEY: ${AGENT_JWT_SECRET_KEY:?AGENT_JWT_SECRET_KEY must be set in .env}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:?DATA_ENCRYPTION_KEY must be set in .env}
+      AGENT_MAX_PAYLOAD_BYTES: ${AGENT_MAX_PAYLOAD_BYTES:-5242880}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
-      ENVIRONMENT: development
-      DEBUG: "true"
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      DEBUG: ${DEBUG:-false}
     depends_on:
       postgres:
         condition: service_healthy

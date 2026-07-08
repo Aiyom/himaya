@@ -83,3 +83,77 @@ export type RopaActivity = {
   recipients: string[];
   retention_period: string;
 };
+
+export type PrivacyStats = {
+  dsr_total: number;
+  dsr_open: number;
+  dsr_overdue: number;
+  consents_total: number;
+  consents_active: number;
+  consents_withdrawn: number;
+  incidents_total: number;
+  incidents_open: number;
+  incidents_high_risk: number;
+  incidents_overdue_notice: number;
+  retention_total: number;
+  retention_scheduled: number;
+  retention_due: number;
+  retention_legal_hold: number;
+  vendors_total: number;
+  vendors_high_risk: number;
+  vendors_cross_border: number;
+};
+
+export type PrivacyBaseRecord = {
+  id: string;
+  tenant_schema: string;
+  status: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type DSRRecord = PrivacyBaseRecord & {
+  request_type: 'access' | 'correction' | 'deletion' | 'portability' | 'withdrawal';
+  subject_name: string;
+  subject_email: string;
+  identity_verified: boolean;
+  due_at: string;
+  details: Record<string, unknown>;
+};
+
+export type ConsentRecord = PrivacyBaseRecord & {
+  subject_ref: string;
+  purpose: string;
+  policy_version: string;
+  evidence: Record<string, unknown>;
+  granted_at: string | null;
+  withdrawn_at: string | null;
+};
+
+export type IncidentRecord = PrivacyBaseRecord & {
+  title: string;
+  severity: 'low' | 'medium' | 'high' | 'critical';
+  discovered_at: string;
+  notification_due_at: string;
+  authority_notified_at: string | null;
+  subjects_notified_at: string | null;
+  details: Record<string, unknown>;
+};
+
+export type RetentionRecord = PrivacyBaseRecord & {
+  data_category: string;
+  target_system: string;
+  action: 'delete' | 'anonymize' | 'archive';
+  scheduled_at: string;
+  legal_hold: boolean;
+  evidence: Record<string, unknown>;
+};
+
+export type VendorRecord = PrivacyBaseRecord & {
+  vendor_name: string;
+  risk_score: number;
+  cross_border: boolean;
+  transfer_country: string | null;
+  safeguards: string | null;
+  answers: Record<string, unknown>;
+};

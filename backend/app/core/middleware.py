@@ -2,6 +2,23 @@ from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoin
 from starlette.requests import Request
 from starlette.responses import Response
 
+from app.core.config import get_settings
+
+
+class AgentPayloadLimitMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
+        if request.url.path.startswith("/agent-api/"):
+            content_length = request.headers.get("content-length")
+            limit = get_settings().AGENT_MAX_PAYLOAD_BYTES
+            if content_length:
+                try:
+                    too_large = int(content_length) > limit
+                except ValueError:
+                    return Response(status_code=400, content="Invalid Content-Length")
+                if too_large:
+                    return Response(status_code=413, content="Agent payload too large")
+        return await call_next(request)
+
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:

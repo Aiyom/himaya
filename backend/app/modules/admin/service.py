@@ -15,6 +15,13 @@ from app.core.exceptions import ForbiddenError
 from app.modules.auth.models import User
 from app.modules.discovery.models import ScanFindingRecord, ScanReportRecord
 from app.modules.discovery.service import get_latest_discovery
+from app.modules.privacy_ops.models import (
+    ConsentRecord,
+    DSRRequest,
+    IncidentRecord,
+    RetentionTask,
+    VendorAssessment,
+)
 from app.modules.tenants.models import Tenant
 
 
@@ -32,6 +39,93 @@ def company_status(scans_count: int, findings_count: int, high_risk_findings: in
     if findings_count > 0:
         return "attention"
     return "clear"
+
+
+async def get_tenant_privacy_stats(session: AsyncSession, tenant_schema: str) -> dict:
+    now = datetime.now(UTC)
+    dsr = (
+        await session.execute(
+            select(
+                func.count(DSRRequest.id),
+                func.count(DSRRequest.id).filter(
+                    DSRRequest.status.notin_(("closed", "completed", "rejected"))
+                ),
+                func.count(DSRRequest.id).filter(
+                    DSRRequest.status.notin_(("closed", "completed", "rejected")),
+                    DSRRequest.due_at < now,
+                ),
+            ).where(DSRRequest.tenant_schema == tenant_schema)
+        )
+    ).one()
+    consents = (
+        await session.execute(
+            select(
+                func.count(ConsentRecord.id),
+                func.count(ConsentRecord.id).filter(ConsentRecord.status == "granted"),
+                func.count(ConsentRecord.id).filter(ConsentRecord.status == "withdrawn"),
+            ).where(ConsentRecord.tenant_schema == tenant_schema)
+        )
+    ).one()
+    incidents = (
+        await session.execute(
+            select(
+                func.count(IncidentRecord.id),
+                func.count(IncidentRecord.id).filter(
+                    IncidentRecord.status.notin_(("closed", "resolved"))
+                ),
+                func.count(IncidentRecord.id).filter(
+                    IncidentRecord.status.notin_(("closed", "resolved")),
+                    IncidentRecord.severity.in_(("high", "critical")),
+                ),
+                func.count(IncidentRecord.id).filter(
+                    IncidentRecord.status.notin_(("closed", "resolved")),
+                    IncidentRecord.notification_due_at < now,
+                ),
+            ).where(IncidentRecord.tenant_schema == tenant_schema)
+        )
+    ).one()
+    retention = (
+        await session.execute(
+            select(
+                func.count(RetentionTask.id),
+                func.count(RetentionTask.id).filter(RetentionTask.status == "scheduled"),
+                func.count(RetentionTask.id).filter(
+                    RetentionTask.status == "scheduled",
+                    RetentionTask.scheduled_at < now,
+                    RetentionTask.legal_hold.is_(False),
+                ),
+                func.count(RetentionTask.id).filter(RetentionTask.legal_hold.is_(True)),
+            ).where(RetentionTask.tenant_schema == tenant_schema)
+        )
+    ).one()
+    vendors = (
+        await session.execute(
+            select(
+                func.count(VendorAssessment.id),
+                func.count(VendorAssessment.id).filter(VendorAssessment.risk_score >= 70),
+                func.count(VendorAssessment.id).filter(VendorAssessment.cross_border.is_(True)),
+            ).where(VendorAssessment.tenant_schema == tenant_schema)
+        )
+    ).one()
+    return {
+        "dsr_total": dsr[0],
+        "dsr_open": dsr[1],
+        "dsr_overdue": dsr[2],
+        "consents_total": consents[0],
+        "consents_active": consents[1],
+        "consents_withdrawn": consents[2],
+        "incidents_total": incidents[0],
+        "incidents_open": incidents[1],
+        "incidents_high_risk": incidents[2],
+        "incidents_overdue_notice": incidents[3],
+        "retention_total": retention[0],
+        "retention_scheduled": retention[1],
+        "retention_due": retention[2],
+        "retention_legal_hold": retention[3],
+        "vendors_total": vendors[0],
+        "vendors_high_risk": vendors[1],
+        "vendors_cross_border": vendors[2],
+    }
 
 
 async def list_company_summaries(session: AsyncSession) -> list[dict]:
@@ -124,6 +218,7 @@ async def list_company_summaries(session: AsyncSession) -> list[dict]:
                 )
             )
         ).scalar_one()
+        privacy_stats = await get_tenant_privacy_stats(session, tenant.schema_name)
         last_scan_at = (
             compliance.created_at
             if compliance
@@ -139,6 +234,20 @@ async def list_company_summaries(session: AsyncSession) -> list[dict]:
                 "name": tenant.name,
                 "schema_name": tenant.schema_name,
                 "is_active": tenant.is_active,
+                "industry": tenant.industry,
+                "city": tenant.city,
+                "employee_count": tenant.employee_count,
+                "ceo_name": tenant.ceo_name,
+                "ceo_email": tenant.ceo_email,
+                "ceo_phone": tenant.ceo_phone,
+                "it_head_name": tenant.it_head_name,
+                "it_head_email": tenant.it_head_email,
+                "it_head_phone": tenant.it_head_phone,
+                "subscription_plan": tenant.subscription_plan,
+                "subscription_status": tenant.subscription_status,
+                "subscription_start": tenant.subscription_start,
+                "subscription_end": tenant.subscription_end,
+                "notes": tenant.notes,
                 "users_count": users_count,
                 "agents_count": agent_stats[0],
                 "active_agents": agent_stats[1],
@@ -149,6 +258,7 @@ async def list_company_summaries(session: AsyncSession) -> list[dict]:
                 "high_risk_findings": high_risk_findings,
                 "pii_findings_count": pii_findings_count,
                 "pending_remediations": pending_remediations,
+                "privacy_ops": privacy_stats,
                 "affected_tables": affected_tables,
                 "matched_values": matched_values,
                 "compliance_score": compliance.score_percent if compliance else None,
@@ -162,6 +272,28 @@ async def list_company_summaries(session: AsyncSession) -> list[dict]:
 
 async def get_admin_overview(session: AsyncSession) -> dict:
     companies = await list_company_summaries(session)
+    privacy_totals = {
+        key: sum(item["privacy_ops"][key] for item in companies)
+        for key in (
+            "dsr_total",
+            "dsr_open",
+            "dsr_overdue",
+            "consents_total",
+            "consents_active",
+            "consents_withdrawn",
+            "incidents_total",
+            "incidents_open",
+            "incidents_high_risk",
+            "incidents_overdue_notice",
+            "retention_total",
+            "retention_scheduled",
+            "retention_due",
+            "retention_legal_hold",
+            "vendors_total",
+            "vendors_high_risk",
+            "vendors_cross_border",
+        )
+    }
     return {
         "companies": companies,
         "totals": {
@@ -170,6 +302,7 @@ async def get_admin_overview(session: AsyncSession) -> dict:
             "active_agents": sum(item["active_agents"] for item in companies),
             "findings": sum(item["findings_count"] for item in companies),
             "high_risk_findings": sum(item["high_risk_findings"] for item in companies),
+            "privacy_ops": privacy_totals,
         },
     }
 
@@ -208,6 +341,35 @@ async def list_remediations(session: AsyncSession, tenant_schema: str | None = N
         query = query.where(RemediationRequestRecord.tenant_schema == tenant_schema)
     records = (await session.execute(query)).scalars().all()
     return [_serialize_remediation(record) for record in records]
+
+
+PROFILE_FIELDS = {
+    "name", "industry", "city", "employee_count",
+    "ceo_name", "ceo_email", "ceo_phone",
+    "it_head_name", "it_head_email", "it_head_phone",
+    "subscription_plan", "subscription_status",
+    "subscription_start", "subscription_end", "notes",
+}
+
+
+async def update_company_profile(
+    session: AsyncSession, tenant_id: uuid.UUID, data: dict
+) -> dict | None:
+    tenant = (
+        await session.execute(
+            select(Tenant).where(
+                Tenant.id == tenant_id,
+                Tenant.is_internal.is_(False),
+            )
+        )
+    ).scalar_one_or_none()
+    if tenant is None:
+        return None
+    for key, value in data.items():
+        if key in PROFILE_FIELDS:
+            setattr(tenant, key, value)
+    await session.commit()
+    return {"id": str(tenant.id), "name": tenant.name, "updated": True}
 
 
 async def decide_remediation(

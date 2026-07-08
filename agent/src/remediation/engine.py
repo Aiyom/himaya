@@ -185,6 +185,15 @@ class RemediationEngine:
             return f"Dry-run failed: {exc}"
 
     async def execute(self, request: RemediationRequest, connector: BaseConnector) -> dict:
+        mapping = REMEDIATION_MAP.get(request.finding.check_name)
+        if mapping is None:
+            return {"status": "failed", "error": "Remediation is not in the local allowlist"}
+        if request.remediation_type != mapping["type"] or request.risk_level != mapping["risk_level"]:
+            return {"status": "failed", "error": "Approved remediation does not match local policy"}
+        # Never execute SQL received from SaaS. Materialize commands from the
+        # versioned on-premise allowlist after approval metadata is verified.
+        request.steps = list(mapping["steps"])
+        request.rollback_steps = list(mapping["rollback"])
         try:
             for step in request.steps:
                 logger.info("remediation_step", description=step.description)

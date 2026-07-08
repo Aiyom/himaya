@@ -7,11 +7,14 @@ from app.core.database import get_public_schema_session
 from app.core.dependencies import get_current_user, require_role
 from app.core.exceptions import NotFoundError
 from app.core.responses import api_response
+from app.modules.admin.plan_service import get_plans, update_plan
+from app.modules.admin.schemas import CompanyProfileUpdate, PlanUpdate
 from app.modules.admin.service import (
     decide_remediation,
     get_admin_overview,
     get_company_detail,
     list_remediations,
+    update_company_profile,
 )
 
 router = APIRouter(
@@ -35,6 +38,35 @@ async def company_detail(
     if detail is None:
         raise NotFoundError("Company not found")
     return api_response(data=detail)
+
+
+@router.put("/companies/{tenant_id}")
+async def update_company(
+    tenant_id: uuid.UUID,
+    data: CompanyProfileUpdate,
+    session: AsyncSession = Depends(get_public_schema_session),
+):
+    result = await update_company_profile(session, tenant_id, data.model_dump(exclude_unset=True))
+    if result is None:
+        raise NotFoundError("Company not found")
+    return api_response(data=result)
+
+
+@router.get("/plans")
+async def list_plans(session: AsyncSession = Depends(get_public_schema_session)):
+    return api_response(data=await get_plans(session))
+
+
+@router.put("/plans/{plan_id}")
+async def edit_plan(
+    plan_id: uuid.UUID,
+    data: PlanUpdate,
+    session: AsyncSession = Depends(get_public_schema_session),
+):
+    result = await update_plan(session, plan_id, data.model_dump(exclude_unset=True))
+    if result is None:
+        raise NotFoundError("Plan not found")
+    return api_response(data=result)
 
 
 @router.get("/remediations")

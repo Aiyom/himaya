@@ -35,13 +35,29 @@ class Settings(BaseSettings):
 
     scan_schedule: str = "0 2 * * *"
     monitor_interval: int = 60
-    agent_mode: str = "once"
-    offline_cache_path: str = "/tmp/himaya-offline-cache.db"
+    agent_mode: str = "daemon"
+    offline_cache_path: str = "/var/lib/himaya/offline-cache.db"
 
     model_config = {"env_prefix": "", "case_sensitive": False}
 
     @property
     def scan_targets(self) -> list[ScanTarget]:
+        simple = os.environ.get("DB_HOST")
+        if simple:
+            return [
+                ScanTarget(
+                    type=os.environ.get("DB_TYPE", "postgresql"),
+                    host=simple,
+                    port=int(os.environ.get("DB_PORT", "5432")),
+                    db=os.environ.get("DB_NAME", ""),
+                    user=os.environ.get("DB_USER", ""),
+                    password=os.environ.get("DB_PASS", ""),
+                    ssl=os.environ.get("DB_SSL", "prefer"),
+                    remediation_user=os.environ.get("DB_REMEDIATION_USER"),
+                    remediation_password=os.environ.get("DB_REMEDIATION_PASS"),
+                )
+            ]
+
         targets = []
         idx = 1
         while True:

@@ -42,7 +42,7 @@ export function App() {
     <I18nProvider>
       <DirectionProvider initialDirection="rtl">
         <DirectionSync />
-        <MantineProvider theme={theme} defaultColorScheme="light">
+        <MantineProvider theme={theme} defaultColorScheme="auto">
           <Notifications position="top-left" />
           <ModalsProvider>
             <QueryClientProvider client={queryClient}>

@@ -5,13 +5,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.agent_api.auth import generate_agent_api_key, hash_agent_api_key
 from app.agent_api.models import AgentKey
 from app.core.database import get_public_schema_session
-from app.core.dependencies import get_current_user
+from app.core.dependencies import get_current_user, require_role
 from app.core.exceptions import NotFoundError
 from app.core.responses import api_response
 from app.modules.audit.service import log_audit
 from app.modules.tenants.models import Tenant
 
-router = APIRouter(prefix="/api/v1/agents", tags=["agents"])
+router = APIRouter(
+    prefix="/api/v1/agents",
+    tags=["agents"],
+    dependencies=[Depends(require_role("admin", "platform_admin"))],
+)
 
 
 async def _get_tenant_id(session: AsyncSession, tenant_schema: str):

@@ -11,7 +11,6 @@ import {
   Activity,
   BadgeCheck,
   Check,
-  ChevronRight,
   CircleGauge,
   Clock3,
   Database,
@@ -45,6 +44,26 @@ const severityColor: Record<string, string> = {
   high: 'orange',
   warning: 'yellow',
   info: 'cyan',
+};
+
+const CONTROL_DESCRIPTIONS: Record<string, string> = {
+  'PDPL art-10': 'المادة 10 — حماية البيانات: اتخاذ التدابير التنظيمية والإدارية والتقنية اللازمة لحماية البيانات الشخصية',
+  'PDPL art-14': 'المادة 14 — أمن البيانات: تطبيق الإجراءات اللازمة لمنع أي تسريب أو إتلاف أو وصول غير مشروع',
+  'PDPL art-19': 'المادة 19 — الإبلاغ عن التسريبات: إخطار الجهة المختصة في حال وقوع تسريب للبيانات الشخصية',
+  'ECC 2-1-3': 'ECC 2-1-3 — إدارة أمن المعلومات: تطبيق سياسات وإجراءات لحماية الأصول المعلوماتية',
+  'ECC 2-2-1': 'ECC 2-2-1 — إدارة الهويات: التحكم في صلاحيات الوصول وتطبيق مبدأ الحد الأدنى من الصلاحيات',
+  'ECC 2-2-3': 'ECC 2-2-3 — إدارة الوصول المميز: التحكم في الحسابات ذات الصلاحيات العالية ومراقبتها',
+  'ECC 2-3-1': 'ECC 2-3-1 — التشفير: تطبيق التشفير لحماية البيانات أثناء النقل والتخزين',
+  'ECC 2-3-2': 'ECC 2-3-2 — إدارة مفاتيح التشفير: حماية اتصالات الشبكة باستخدام بروتوكولات آمنة',
+  'ECC 2-4-1': 'ECC 2-4-1 — إدارة الثغرات: الكشف عن الثغرات الأمنية ومعالجتها في الوقت المناسب',
+  'ECC 2-5-1': 'ECC 2-5-1 — أمن الشبكات: حماية البنية التحتية للشبكة من الوصول غير المصرح به',
+  'ECC 2-6-1': 'ECC 2-6-1 — إدارة السجلات والمراقبة: تفعيل سجلات الأحداث الأمنية ومراقبتها',
+  'ECC 2-8-1': 'ECC 2-8-1 — النسخ الاحتياطي والاستعادة: ضمان النسخ الاحتياطي الدوري واختبار الاستعادة',
+  'NCNICC 2-2-1': 'NCNICC 2-2-1 — التحكم في الوصول: تطبيق آليات التحقق من الهوية وصلاحيات الوصول',
+  'NCNICC 3-1-1': 'NCNICC 3-1-1 — حماية البيانات: تشفير البيانات الحساسة وتأمين قواعد البيانات',
+  'NCNICC 3-2-1': 'NCNICC 3-2-1 — أمن الاتصالات: حماية قنوات الاتصال والبيانات المنقولة عبر الشبكة',
+  'NCNICC 4-1-1': 'NCNICC 4-1-1 — إدارة الثغرات: تقييم الثغرات وتطبيق التحديثات الأمنية',
+  'NCNICC 5-1-1': 'NCNICC 5-1-1 — استمرارية الأعمال: ضمان توفر الأنظمة واستعادتها عند الكوارث',
 };
 
 const auditorIcons = {
@@ -117,7 +136,7 @@ export function SecurityCommandCenter({
         </div>
         <div className="framework-grid">
           {(snapshot.latest_report?.framework_scores ?? []).map((framework) => (
-            <div className="framework-card" key={framework.framework}>
+            <div className="framework-card" key={framework.framework} data-framework={framework.framework.includes('PDPL') ? 'pdpl' : framework.framework.includes('ECC') ? 'ecc' : 'ncnicc'}>
               <div className="framework-head"><strong>{shortFramework(framework.framework)}</strong><span>{framework.score_percent}%</span></div>
               <div className="framework-track"><span style={{ width: `${framework.score_percent}%` }} /></div>
               <div className="framework-meta">
@@ -229,14 +248,14 @@ function FindingRow({ finding, index }: { finding: SecurityFinding; index: numbe
   const { t } = useTranslation();
   const Icon = auditorIcons[finding.auditor as keyof typeof auditorIcons] ?? ShieldAlert;
   return (
-    <div className="finding-row" style={{ animationDelay: `${Math.min(index, 10) * 35}ms` }}>
+    <div className={`finding-row finding-${finding.severity}`} style={{ animationDelay: `${Math.min(index, 10) * 35}ms` }}>
       <div className={`finding-icon severity-${finding.severity}`}><Icon size={18} /></div>
       <div className="finding-copy">
         <Group gap="xs"><strong>{humanize(finding.check_name)}</strong><Badge size="xs" color={severityColor[finding.severity]} variant="light">{t(`security.severity.${finding.severity}`)}</Badge></Group>
         <Text size="sm" c="dimmed">{finding.detail}</Text>
-        <div className="control-tags">{finding.controls.map((control) => <span key={control}>{control}</span>)}</div>
+        <div className="control-tags">{finding.controls.map((control) => <Tooltip key={control} label={CONTROL_DESCRIPTIONS[control] ?? control} multiline w={320} withArrow><span data-framework={control.startsWith('PDPL') ? 'pdpl' : control.startsWith('ECC') ? 'ecc' : 'ncnicc'}>{control}</span></Tooltip>)}</div>
       </div>
-      <div className={`finding-status status-${finding.status}`}>{finding.status === 'pass' || finding.status === 'info' ? <BadgeCheck size={17} /> : finding.status === 'manual' ? <Clock3 size={17} /> : <ChevronRight size={17} />}</div>
+      <div className={`finding-status status-${finding.status}`}>{finding.status === 'pass' || finding.status === 'info' ? <BadgeCheck size={17} /> : finding.status === 'manual' ? <Clock3 size={17} /> : <ShieldAlert size={17} />}</div>
     </div>
   );
 }

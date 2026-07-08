@@ -33,6 +33,11 @@ class RateLimitError(AppError):
         super().__init__(message=message, code="RATE_LIMIT_EXCEEDED", status_code=429)
 
 
+class BadRequestError(AppError):
+    def __init__(self, message: str = "Bad request"):
+        super().__init__(message=message, code="BAD_REQUEST", status_code=400)
+
+
 class ValidationError(AppError):
     def __init__(self, message: str = "Validation failed"):
         super().__init__(message=message, code="VALIDATION_ERROR", status_code=422)

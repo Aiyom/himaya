@@ -1,3 +1,4 @@
+import uuid
 from datetime import UTC, datetime, timedelta
 
 import jwt
@@ -31,6 +32,7 @@ def create_access_token(
     tenant_schema: str,
     role: str,
     expires_minutes: int | None = None,
+    session_version: int = 0,
 ) -> str:
     settings = get_settings()
     if expires_minutes is None:
@@ -41,13 +43,17 @@ def create_access_token(
         "tenant": tenant_schema,
         "role": role,
         "type": "access",
+        "jti": str(uuid.uuid4()),
+        "ver": session_version,
         "exp": expire,
         "iat": datetime.now(UTC),
     }
     return jwt.encode(payload, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
 
 
-def create_refresh_token(user_id: str, expires_days: int | None = None) -> str:
+def create_refresh_token(
+    user_id: str, expires_days: int | None = None, session_version: int = 0
+) -> str:
     settings = get_settings()
     if expires_days is None:
         expires_days = settings.JWT_REFRESH_TOKEN_EXPIRE_DAYS
@@ -55,6 +61,8 @@ def create_refresh_token(user_id: str, expires_days: int | None = None) -> str:
     payload = {
         "sub": user_id,
         "type": "refresh",
+        "jti": str(uuid.uuid4()),
+        "ver": session_version,
         "exp": expire,
         "iat": datetime.now(UTC),
     }

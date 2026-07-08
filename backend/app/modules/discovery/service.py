@@ -62,9 +62,13 @@ async def store_scan_report(
 
 
 async def get_latest_discovery(session: AsyncSession, tenant_schema: str | None = None) -> dict:
-    query = select(ScanReportRecord).order_by(ScanReportRecord.created_at.desc())
-    if tenant_schema:
-        query = query.where(ScanReportRecord.tenant_schema == tenant_schema)
+    if not tenant_schema:
+        raise ValueError("tenant_schema is required")
+    query = (
+        select(ScanReportRecord)
+        .where(ScanReportRecord.tenant_schema == tenant_schema)
+        .order_by(ScanReportRecord.created_at.desc())
+    )
     report = (await session.execute(query.limit(1))).scalar_one_or_none()
     if report is None:
         return {
@@ -106,14 +110,12 @@ async def get_latest_discovery(session: AsyncSession, tenant_schema: str | None 
 
 
 async def get_dashboard_stats(session: AsyncSession, tenant_schema: str | None = None) -> dict:
-    scan_query = select(func.count()).select_from(ScanReportRecord)
-    finding_query = select(func.count()).select_from(ScanFindingRecord)
-    high_query = select(func.count()).select_from(ScanFindingRecord).where(ScanFindingRecord.nca_level >= 3)
-    if tenant_schema:
-        scan_ids = select(ScanReportRecord.id).where(ScanReportRecord.tenant_schema == tenant_schema)
-        scan_query = scan_query.where(ScanReportRecord.tenant_schema == tenant_schema)
-        finding_query = finding_query.where(ScanFindingRecord.scan_report_id.in_(scan_ids))
-        high_query = high_query.where(ScanFindingRecord.scan_report_id.in_(scan_ids))
+    if not tenant_schema:
+        raise ValueError("tenant_schema is required")
+    scan_ids = select(ScanReportRecord.id).where(ScanReportRecord.tenant_schema == tenant_schema)
+    scan_query = select(func.count()).select_from(ScanReportRecord).where(ScanReportRecord.tenant_schema == tenant_schema)
+    finding_query = select(func.count()).select_from(ScanFindingRecord).where(ScanFindingRecord.scan_report_id.in_(scan_ids))
+    high_query = select(func.count()).select_from(ScanFindingRecord).where(ScanFindingRecord.nca_level >= 3, ScanFindingRecord.scan_report_id.in_(scan_ids))
     total_scans = (await session.execute(scan_query)).scalar_one()
     pii_found = (await session.execute(finding_query)).scalar_one()
     high_risk = (await session.execute(high_query)).scalar_one()

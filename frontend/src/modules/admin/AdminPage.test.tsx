@@ -29,6 +29,20 @@ vi.mock('@/hooks/useApi', () => ({
                 id: 'company-1',
                 name: 'Search Data',
                 is_active: true,
+                industry: null,
+                city: null,
+                employee_count: null,
+                ceo_name: null,
+                ceo_email: null,
+                ceo_phone: null,
+                it_head_name: null,
+                it_head_email: null,
+                it_head_phone: null,
+                subscription_plan: 'demo',
+                subscription_status: 'trial',
+                subscription_start: null,
+                subscription_end: null,
+                notes: null,
                 users_count: 1,
                 agents_count: 1,
                 active_agents: 1,
@@ -36,6 +50,8 @@ vi.mock('@/hooks/useApi', () => ({
                 last_scan_at: '2026-06-27T12:00:00Z',
                 findings_count: 16,
                 high_risk_findings: 10,
+                pii_findings_count: 16,
+                pending_remediations: 0,
                 affected_tables: 2,
                 matched_values: 91,
                 compliance_score: 35,
@@ -59,6 +75,6 @@ describe('AdminPage', () => {
     renderWithProviders(<AdminPage />);
     expect(screen.getByText('إشراف الشركات')).toBeInTheDocument();
     expect(screen.getByText('Search Data')).toBeInTheDocument();
-    expect(screen.getByText('حرج')).toBeInTheDocument();
+    expect(screen.getAllByText('حرج').length).toBeGreaterThan(0);
   });
 });

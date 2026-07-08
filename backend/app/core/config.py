@@ -36,6 +36,8 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
 
     AGENT_JWT_SECRET_KEY: str
+    DATA_ENCRYPTION_KEY: str
+    AGENT_MAX_PAYLOAD_BYTES: int = 5 * 1024 * 1024
 
     CORS_ALLOWED_ORIGINS: list[str] = []
 
@@ -65,12 +67,22 @@ class Settings(BaseSettings):
             file_secret_settings,
         )
 
-    @field_validator("JWT_SECRET_KEY", "AGENT_JWT_SECRET_KEY")
+    @field_validator("JWT_SECRET_KEY", "AGENT_JWT_SECRET_KEY", "DATA_ENCRYPTION_KEY")
     @classmethod
-    def validate_secret_length(cls, v: str) -> str:
+    def validate_secret_strength(cls, v: str) -> str:
         if len(v) < 32:
             raise ValueError("Secret key must be at least 32 characters")
+        lower = v.lower()
+        if any(word in lower for word in ("dev", "change", "example", "secret", "default", "test")):
+            raise ValueError("Secret looks insecure; use a random 32+ character value")
         return v
+
+    @field_validator("AGENT_MAX_PAYLOAD_BYTES")
+    @classmethod
+    def validate_agent_payload_limit(cls, value: int) -> int:
+        if not 1024 <= value <= 50 * 1024 * 1024:
+            raise ValueError("AGENT_MAX_PAYLOAD_BYTES must be between 1 KiB and 50 MiB")
+        return value
 
     @property
     def is_dev(self) -> bool:

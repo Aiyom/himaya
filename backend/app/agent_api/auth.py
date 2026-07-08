@@ -18,7 +18,6 @@ def create_agent_jwt(
     agent_id: str,
     tenant_schema: str,
     expires_minutes: int = 15,
-    signing_key_hash: str | None = None,
 ) -> str:
     settings = get_settings()
     expire = datetime.now(UTC) + timedelta(minutes=expires_minutes)
@@ -29,8 +28,6 @@ def create_agent_jwt(
         "exp": expire,
         "iat": datetime.now(UTC),
     }
-    if signing_key_hash:
-        payload["signing_key_hash"] = signing_key_hash
     return jwt.encode(payload, settings.AGENT_JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
 
 def decode_agent_jwt(token: str) -> dict:

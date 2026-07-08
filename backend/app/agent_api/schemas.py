@@ -33,14 +33,14 @@ class AgentPIIDetection(BaseModel):
 class AgentColumnScan(BaseModel):
     column_name: str = Field(max_length=255)
     data_type: str = Field(max_length=100)
-    pii_types: list[AgentPIIDetection] = Field(default_factory=list)
+    pii_types: list[AgentPIIDetection] = Field(default_factory=list, max_length=32)
 
 
 class AgentTableScan(BaseModel):
     schema_name: str = Field(max_length=255)
     table_name: str = Field(max_length=255)
     row_count: int = Field(ge=0)
-    columns: list[AgentColumnScan] = Field(default_factory=list)
+    columns: list[AgentColumnScan] = Field(default_factory=list, max_length=1000)
 
 
 class AgentScanSummary(BaseModel):
@@ -49,7 +49,7 @@ class AgentScanSummary(BaseModel):
     pii_columns_found: int = Field(ge=0)
     by_nca_level: dict[int, int]
     by_pii_type: dict[str, int]
-    high_risk_tables: list[str]
+    high_risk_tables: list[str] = Field(max_length=1000)
 
 
 class ScanReport(BaseModel):
@@ -57,12 +57,12 @@ class ScanReport(BaseModel):
     scan_id: str | None = None
     source_type: str | None = Field(default=None, max_length=50)
     source_name: str | None = Field(default=None, max_length=255)
-    findings: list[ScanReportItem] = Field(default_factory=list)
+    findings: list[ScanReportItem] = Field(default_factory=list, max_length=10000)
     hmac_signature: str = ""
     timestamp: str | None = None
     database_type: str | None = Field(default=None, max_length=50)
     database_version: str | None = Field(default=None, max_length=255)
-    tables: list[AgentTableScan] = Field(default_factory=list)
+    tables: list[AgentTableScan] = Field(default_factory=list, max_length=5000)
     summary: AgentScanSummary | None = None
     signature: str = ""
 
@@ -80,7 +80,7 @@ class AuditFindingPayload(BaseModel):
     severity: str = Field(max_length=30)
     detail: str = Field(max_length=2000)
     evidence: dict = Field(default_factory=dict)
-    controls: list[str] = Field(default_factory=list)
+    controls: list[str] = Field(default_factory=list, max_length=100)
 
 
 class FrameworkScorePayload(BaseModel):
@@ -96,11 +96,11 @@ class FrameworkScorePayload(BaseModel):
 class ComplianceReportPayload(BaseModel):
     agent_id: str
     timestamp: str
-    frameworks: list[FrameworkScorePayload]
-    audit_findings: list[AuditFindingPayload]
-    control_results: list[dict] = Field(default_factory=list)
-    top_risks: list[dict] = Field(default_factory=list)
-    recommendations: list[dict] = Field(default_factory=list)
+    frameworks: list[FrameworkScorePayload] = Field(max_length=20)
+    audit_findings: list[AuditFindingPayload] = Field(max_length=1000)
+    control_results: list[dict] = Field(default_factory=list, max_length=5000)
+    top_risks: list[dict] = Field(default_factory=list, max_length=1000)
+    recommendations: list[dict] = Field(default_factory=list, max_length=1000)
     delta: dict = Field(default_factory=dict)
     signature: str = ""
 
@@ -112,7 +112,7 @@ class MonitorEventPayload(BaseModel):
     severity: str = Field(max_length=30)
     risk_score: int = Field(ge=0, le=100)
     details: dict = Field(default_factory=dict)
-    related_controls: list[str] = Field(default_factory=list)
+    related_controls: list[str] = Field(default_factory=list, max_length=100)
     recommended_action: str = Field(default="Review and investigate", max_length=2000)
     signature: str = ""
 
@@ -134,8 +134,8 @@ class RemediationRequestPayload(BaseModel):
     finding: AuditFindingPayload
     remediation_type: str = Field(max_length=100)
     risk_level: int = Field(ge=1, le=4)
-    steps: list[RemediationStepPayload]
-    rollback_steps: list[RemediationStepPayload]
+    steps: list[RemediationStepPayload] = Field(max_length=20)
+    rollback_steps: list[RemediationStepPayload] = Field(max_length=20)
     dry_run_result: str | None = Field(default=None, max_length=4000)
     impact: str = Field(max_length=2000)
     downtime_estimate: str = Field(max_length=255)

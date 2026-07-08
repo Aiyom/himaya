@@ -1,21 +1,22 @@
 import { createTheme, type MantineColorsTuple } from '@mantine/core';
 
-const himayaGreen: MantineColorsTuple = [
-  '#e8f7f1',
-  '#d1eee3',
-  '#a6ddca',
-  '#78cbae',
-  '#52bb97',
-  '#39b188',
-  '#2aa77e',
-  '#1b936d',
-  '#0e825f',
-  '#006f50',
+const brand: MantineColorsTuple = [
+  '#f0f9ff',
+  '#e0f2fe',
+  '#bae6fd',
+  '#7dd3fc',
+  '#38bdf8',
+  '#0ea5e9',
+  '#0284c7',
+  '#0369a1',
+  '#075985',
+  '#0c4a6e',
 ];
 
 export const theme = createTheme({
-  primaryColor: 'himayaGreen',
-  colors: { himayaGreen },
+  primaryColor: 'brand',
+  primaryShade: { light: 5, dark: 4 },
+  colors: { brand },
   fontFamily: 'IBM Plex Sans Arabic, Tahoma, Arial, sans-serif',
   defaultRadius: 'md',
 });

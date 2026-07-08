@@ -33,14 +33,25 @@ from app.core.database import get_public_schema_session
 from app.core.exceptions import AuthenticationError
 from app.core.responses import api_response
 from app.modules.discovery.service import store_scan_report
+from app.modules.notifications.service import dispatch_notification
 from app.modules.tenants.models import Tenant
 
 router = APIRouter(prefix="/agent-api/v1", tags=["agent"])
 _bearer = HTTPBearer(auto_error=False)
 
 
+def _audit_alert_payload(finding) -> dict:
+    return {
+        "alert_title": finding.check_name,
+        "description": finding.detail,
+        "severity": finding.severity,
+        "category": finding.auditor,
+    }
+
+
 async def get_current_agent(
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
+    session: AsyncSession = Depends(get_public_schema_session),
 ) -> dict:
     if not credentials:
         raise AuthenticationError("Agent token required")
@@ -48,10 +59,21 @@ async def get_current_agent(
         payload = decode_agent_jwt(credentials.credentials)
     except ValueError:
         raise AuthenticationError("Invalid or expired agent token")
+    agent_id = payload["sub"]
+    agent_key = (
+        await session.execute(
+            select(AgentKey).where(
+                AgentKey.id == agent_id,
+                AgentKey.is_active.is_(True),
+            )
+        )
+    ).scalar_one_or_none()
+    if agent_key is None:
+        raise AuthenticationError("Agent key not found or deactivated")
     return {
-        "agent_id": payload["sub"],
+        "agent_id": agent_id,
         "tenant_schema": payload["tenant"],
-        "signing_key_hash": payload.get("signing_key_hash"),
+        "signing_key_hash": agent_key.key_hash,
     }
 
 
@@ -81,7 +103,6 @@ async def exchange_token(
     access_token = create_agent_jwt(
         agent_id=str(agent_key.id),
         tenant_schema=tenant.schema_name,
-        signing_key_hash=agent_key.key_hash,
     )
     return api_response(
         data={
@@ -119,14 +140,43 @@ async def submit_scan_report(
     except Exception:
         await session.rollback()
         raise
+
+    findings_count = len(report.findings) + sum(
+        len(column.pii_types) for table in report.tables for column in table.columns
+    )
+    critical_count = sum(
+        1 for f in report.findings if f.nca_level >= 3
+    ) + sum(
+        1 for t in report.tables for c in t.columns for d in c.pii_types
+        if d.nca_level == "critical"
+    )
+
+    tenant = (await session.execute(
+        select(Tenant).where(Tenant.schema_name == current_agent["tenant_schema"])
+    )).scalar_one_or_none()
+    if tenant:
+        await dispatch_notification(session, tenant.id, "scan_complete", {
+            "source_name": report.source_name or report.database_type or "database",
+            "total_findings": findings_count,
+            "critical_count": critical_count,
+            "tables_scanned": len(report.tables),
+        })
+        if critical_count > 0:
+            await dispatch_notification(session, tenant.id, "critical_finding", {
+                "finding_type": "Critical PII Exposure",
+                "pii_type": "multiple",
+                "count": critical_count,
+                "table_name": report.tables[0].table_name if report.tables else "N/A",
+                "column_name": "multiple",
+            })
+
     return api_response(
         data={
             "message": "Scan report accepted",
             "agent_id": current_agent["agent_id"],
             "tenant_schema": current_agent["tenant_schema"],
             "scan_id": record.scan_id,
-            "findings_count": len(report.findings)
-            + sum(len(column.pii_types) for table in report.tables for column in table.columns),
+            "findings_count": findings_count,
         }
     )
 
@@ -166,6 +216,18 @@ async def submit_compliance_report(
     except Exception:
         await session.rollback()
         raise
+
+    critical_findings = [
+        f for f in report.audit_findings if f.severity in ("critical", "high")
+    ]
+    if critical_findings:
+        tenant = (await session.execute(
+            select(Tenant).where(Tenant.schema_name == current_agent["tenant_schema"])
+        )).scalar_one_or_none()
+        if tenant:
+            top = critical_findings[0]
+            await dispatch_notification(session, tenant.id, "audit_alert", _audit_alert_payload(top))
+
     return api_response(
         data={
             "message": "Compliance report accepted",
@@ -226,6 +288,18 @@ async def submit_remediation_request(
         session, payload, current_agent["tenant_schema"], current_agent["agent_id"]
     )
     await session.commit()
+
+    tenant = (await session.execute(
+        select(Tenant).where(Tenant.schema_name == current_agent["tenant_schema"])
+    )).scalar_one_or_none()
+    if tenant:
+        await dispatch_notification(session, tenant.id, "remediation_request", {
+            "remediation_type": payload.remediation_type,
+            "description": payload.finding.get("description", "") if isinstance(payload.finding, dict) else str(payload.finding),
+            "target": payload.finding.get("table_name", "N/A") if isinstance(payload.finding, dict) else "N/A",
+            "risk_level": payload.risk_level,
+        })
+
     return api_response(data={"request_id": str(record.id), "status": record.status})
 
 

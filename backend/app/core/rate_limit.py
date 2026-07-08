@@ -24,27 +24,35 @@ async def _check_rate(redis: Redis, key: str, max_requests: int, window_seconds:
         raise RateLimitError()
 
 
-async def rate_limit_login(request: Request) -> None:
-    """5 requests per 15 minutes per IP for login endpoints."""
+async def _rate_limit(request: Request, prefix: str, max_requests: int, window_seconds: int, fail_closed: bool = True) -> None:
     try:
         redis = get_redis()
         ip = request.client.host if request.client else "unknown"
-        key = f"rl:login:{ip}"
-        await _check_rate(redis, key, max_requests=5, window_seconds=900)
+        key = f"rl:{prefix}:{ip}"
+        await _check_rate(redis, key, max_requests=max_requests, window_seconds=window_seconds)
     except RateLimitError:
         raise
     except Exception:
-        logger.warning("rate_limiter_unavailable", endpoint="login")
+        logger.warning("rate_limiter_unavailable", endpoint=prefix)
+        if fail_closed:
+            raise RateLimitError("Rate limiter unavailable — please try again later")
+
+
+async def rate_limit_login(request: Request) -> None:
+    """5 requests per 15 minutes per IP for login endpoints."""
+    await _rate_limit(request, "login", max_requests=5, window_seconds=900)
+
+
+async def rate_limit_mfa(request: Request) -> None:
+    """5 attempts per 15 minutes per IP for MFA verification."""
+    await _rate_limit(request, "mfa", max_requests=5, window_seconds=900)
 
 
 async def rate_limit_api(request: Request) -> None:
     """100 requests per minute per IP for general API endpoints."""
-    try:
-        redis = get_redis()
-        ip = request.client.host if request.client else "unknown"
-        key = f"rl:api:{ip}"
-        await _check_rate(redis, key, max_requests=100, window_seconds=60)
-    except RateLimitError:
-        raise
-    except Exception:
-        logger.warning("rate_limiter_unavailable", endpoint="api")
+    await _rate_limit(request, "api", max_requests=100, window_seconds=60, fail_closed=False)
+
+
+async def rate_limit_agent(request: Request) -> None:
+    """High-throughput ingestion limit for on-premise agents flushing scan batches."""
+    await _rate_limit(request, "agent", max_requests=5000, window_seconds=60, fail_closed=False)

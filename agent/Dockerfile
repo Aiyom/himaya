@@ -18,6 +18,9 @@ COPY src/ src/
 
 USER himaya
 
+ENV AGENT_MODE=daemon \
+    OFFLINE_CACHE_PATH=/var/lib/himaya/offline-cache.db
+
 HEALTHCHECK --interval=60s --timeout=5s --retries=3 CMD python -c "print('ok')"
 
 ENTRYPOINT ["python", "-m", "src.main"]

@@ -9,6 +9,7 @@ def test_create_components_postgresql():
         {
             "HIMAYA_API_URL": "https://api.test.himaya.sa",
             "HIMAYA_AGENT_KEY": "hk_live_testkey",
+            "OFFLINE_CACHE_PATH": "/tmp/himaya-test-cache.db",
             "SCAN_TARGET_1_TYPE": "postgresql",
             "SCAN_TARGET_1_HOST": "localhost",
             "SCAN_TARGET_1_PORT": "5432",
@@ -29,6 +30,7 @@ def test_create_components_mysql():
         {
             "HIMAYA_API_URL": "https://api.test.himaya.sa",
             "HIMAYA_AGENT_KEY": "hk_live_testkey",
+            "OFFLINE_CACHE_PATH": "/tmp/himaya-test-cache.db",
             "SCAN_TARGET_1_TYPE": "mysql",
             "SCAN_TARGET_1_HOST": "localhost",
             "SCAN_TARGET_1_PORT": "3306",
@@ -39,3 +41,28 @@ def test_create_components_mysql():
     ):
         components = create_agent_components()
         assert components["connector"] is not None
+
+
+def test_create_components_simple_db_env():
+    with patch.dict(
+        "os.environ",
+        {
+            "HIMAYA_API_URL": "https://api.test.himaya.sa",
+            "HIMAYA_AGENT_KEY": "hk_live_testkey",
+            "OFFLINE_CACHE_PATH": "/tmp/himaya-test-cache.db",
+            "DB_HOST": "10.0.0.5",
+            "DB_PORT": "5432",
+            "DB_NAME": "production",
+            "DB_USER": "himaya_reader",
+            "DB_PASS": "secret",
+            "DB_SSL": "require",
+        },
+    ):
+        components = create_agent_components()
+        assert components["connector"] is not None
+        settings = components["settings"]
+        target = settings.scan_targets[0]
+        assert target.host == "10.0.0.5"
+        assert target.db == "production"
+        assert target.ssl == "require"
+        assert target.type == "postgresql"

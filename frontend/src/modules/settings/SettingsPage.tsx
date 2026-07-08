@@ -47,6 +47,8 @@ export function SettingsPage() {
   const [mfaSecret, setMfaSecret] = useState<MfaSetupResponse | null>(null);
   const [mfaCode, setMfaCode] = useState('');
   const [mfaError, setMfaError] = useState('');
+  const [mfaDisablePassword, setMfaDisablePassword] = useState('');
+  const [mfaDisableCode, setMfaDisableCode] = useState('');
 
   const setupMfaMutation = useApiMutation<MfaSetupResponse, Record<string, never>>(
     '/api/v1/auth/mfa/setup',
@@ -73,11 +75,17 @@ export function SettingsPage() {
     },
   );
 
-  const disableMfaMutation = useApiMutation<{ message: string }, Record<string, never>>(
+  const disableMfaMutation = useApiMutation<{ message: string }, { password: string; code: string }>(
     '/api/v1/auth/mfa/disable',
     'post',
     {
-      onSuccess: () => void refetch(),
+      onSuccess: () => {
+        setMfaDisablePassword('');
+        setMfaDisableCode('');
+        setMfaError('');
+        void refetch();
+      },
+      onError: (err) => setMfaError(err.message),
     },
   );
 
@@ -137,10 +145,23 @@ export function SettingsPage() {
           {profile?.mfa_enabled ? (
             <>
               <Badge color="green" size="lg">{t('settings.mfaEnabled')}</Badge>
+              <PasswordInput
+                label={t('settings.currentPassword')}
+                value={mfaDisablePassword}
+                onChange={(e) => setMfaDisablePassword(e.currentTarget.value)}
+              />
+              <TextInput
+                label={t('settings.enterCode')}
+                value={mfaDisableCode}
+                onChange={(e) => setMfaDisableCode(e.currentTarget.value)}
+                maxLength={6}
+                style={{ direction: 'ltr' }}
+              />
+              {mfaError && <p style={{ color: 'var(--color-danger)' }}>{mfaError}</p>}
               <Button
                 color="red"
                 variant="light"
-                onClick={() => disableMfaMutation.mutate({})}
+                onClick={() => disableMfaMutation.mutate({ password: mfaDisablePassword, code: mfaDisableCode })}
                 loading={disableMfaMutation.isPending}
                 style={{ marginTop: 12 }}
               >

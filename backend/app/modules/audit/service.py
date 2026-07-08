@@ -50,9 +50,11 @@ async def log_audit(
     ip_address: str,
     resource_id: str | None = None,
     details: dict | None = None,
+    tenant_id: str | None = None,
 ) -> None:
     try:
         entry = AuditLog(
+            tenant_id=tenant_id,
             user_id=user_id,
             action=action,
             resource_type=resource_type,

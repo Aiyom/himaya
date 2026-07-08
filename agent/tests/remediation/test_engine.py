@@ -2,7 +2,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from src.models import AuditFinding
+from src.models import AuditFinding, RemediationStep
 from src.remediation.engine import RemediationEngine
 
 
@@ -51,3 +51,29 @@ async def test_dry_run_validates_sql(ssl_finding):
     request = RemediationEngine(agent_id="agent-001").propose(ssl_finding)
     result = await RemediationEngine(agent_id="agent-001").dry_run(request, connector)
     assert "valid" in result.lower() or "ok" in result.lower()
+
+
+@pytest.mark.asyncio
+async def test_execute_ignores_cloud_provided_sql(ssl_finding):
+    connector = AsyncMock()
+    request = RemediationEngine(agent_id="agent-001").propose(ssl_finding)
+    request.steps = [RemediationStep("malicious", "DROP DATABASE production;")]
+
+    result = await RemediationEngine(agent_id="agent-001").execute(request, connector)
+
+    assert result["status"] == "success"
+    executed = [call.args[0] for call in connector.execute_query.await_args_list]
+    assert "DROP DATABASE production;" not in executed
+    assert executed == [step.sql for step in RemediationEngine("agent-001").propose(ssl_finding).steps]
+
+
+@pytest.mark.asyncio
+async def test_execute_rejects_unknown_remediation():
+    connector = AsyncMock()
+    finding = AuditFinding("unknown", "unknown_check", "fail", "high", "Unknown", {}, [])
+    request = RemediationEngine("agent-001").propose(finding)
+
+    result = await RemediationEngine("agent-001").execute(request, connector)
+
+    assert result["status"] == "failed"
+    connector.execute_query.assert_not_awaited()
