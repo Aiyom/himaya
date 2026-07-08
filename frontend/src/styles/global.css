@@ -29,12 +29,12 @@
   --info: #06b6d4;
   --info-soft: #cffafe;
 
-  --sidebar-bg: #0f172a;
-  --sidebar-surface: #1e293b;
-  --sidebar-border: #1e293b;
-  --sidebar-text: #e2e8f0;
-  --sidebar-muted: #94a3b8;
-  --sidebar-accent: #38bdf8;
+  --sidebar-bg: #ffffff;
+  --sidebar-surface: #f1f5f9;
+  --sidebar-border: #e2e8f0;
+  --sidebar-text: #0f172a;
+  --sidebar-muted: #64748b;
+  --sidebar-accent: #0ea5e9;
 
   --shadow-sm: 0 1px 3px rgba(15, 23, 42, .05);
   --shadow-md: 0 4px 16px rgba(15, 23, 42, .07);

@@ -43,6 +43,11 @@ type AuthResponse = {
   mfa_token?: string;
 };
 
+type RefreshResponse = {
+  access_token: string;
+  token_type?: string;
+};
+
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -52,6 +57,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const checkAuth = useCallback(async () => {
     try {
+      const refreshed = await postApi<RefreshResponse, Record<string, never>>('/api/v1/auth/refresh', {});
+      setAccessToken(refreshed.access_token);
       setUser(await getApi<User>('/api/v1/auth/me'));
     } catch {
       setAccessToken(null);
