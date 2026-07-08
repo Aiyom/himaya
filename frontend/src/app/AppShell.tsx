@@ -1,5 +1,5 @@
 import { BarChart3, Bot, Building2, CreditCard, Database, FileText, Gauge, ListChecks, LogOut, Settings, ShieldCheck, Wrench } from 'lucide-react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/auth/AuthProvider';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -20,6 +20,7 @@ export function AppShell() {
   const { logout } = useAuth();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   async function handleLogout() {
     await logout();
@@ -44,7 +45,15 @@ export function AppShell() {
               ]
             : clientLinks
           ).map(({ to, key, icon: Icon }) => (
-            <NavLink key={key} to={to} end>
+            <NavLink
+              key={key}
+              to={to}
+              end
+              className={({ isActive }) => {
+                const companyDetailActive = to === '/admin' && location.pathname.startsWith('/admin/companies/');
+                return isActive || companyDetailActive ? 'active' : undefined;
+              }}
+            >
               <Icon size={17} /> {t(`nav.${key}`)}
             </NavLink>
           ))}

@@ -42,12 +42,12 @@ export const router = createBrowserRouter([
   {
     element: <ProtectedRoute />,
     children: [
-      { path: '/admin/companies/:id', element: loadPage(<CompanyDetailPage />) },
       {
         element: <AppShell />,
         children: [
           { path: '/', element: <RoleLanding /> },
           { path: '/admin', element: loadPage(<AdminPage />) },
+          { path: '/admin/companies/:id', element: loadPage(<CompanyDetailPage />) },
           { path: '/admin/plans', element: loadPage(<PlansPage />) },
           { path: '/admin/agents', element: loadPage(<AdminAgentsPage />) },
           { path: '/admin/analytics', element: loadPage(<AdminAnalyticsPage />) },
