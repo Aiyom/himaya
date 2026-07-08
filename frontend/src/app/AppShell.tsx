@@ -44,7 +44,7 @@ export function AppShell() {
               ]
             : clientLinks
           ).map(({ to, key, icon: Icon }) => (
-            <NavLink key={key} to={to}>
+            <NavLink key={key} to={to} end>
               <Icon size={17} /> {t(`nav.${key}`)}
             </NavLink>
           ))}
