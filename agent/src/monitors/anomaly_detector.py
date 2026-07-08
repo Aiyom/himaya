@@ -35,6 +35,12 @@ def calculate_risk_score(anomaly: Anomaly) -> int:
         "frequency": 35,
         "wildcard_select": 40,
         "privilege_escalation": 70,
+        "data_export": 70,
+        "tenantless_pii_read": 60,
+        "sensitive_column_read": 55,
+        "pii_table_join": 55,
+        "schema_pii_change": 45,
+        "export_file_created": 65,
     }
     score = float(base_scores.get(anomaly.type, 20))
     if anomaly.nca_level == 4:

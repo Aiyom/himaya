@@ -150,7 +150,12 @@ async def run_monitor_cycle() -> None:
     await connector.connect()
     try:
         if _continuous_monitor is None:
-            _continuous_monitor = ContinuousMonitor(agent_id="authenticated-agent")
+            _continuous_monitor = ContinuousMonitor(
+                agent_id="authenticated-agent",
+                client_timezone=settings.client_timezone,
+                business_hours=(settings.business_hours_start, settings.business_hours_end),
+                export_watch_paths=settings.export_paths,
+            )
         cycle = await _continuous_monitor.collect(connector)
         signing_key = derive_signing_key(settings.himaya_agent_key)
         sender = Sender(

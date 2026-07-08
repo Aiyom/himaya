@@ -30,6 +30,7 @@ class QueryMonitor(BaseMonitor):
             events.append(
                 {
                     "userid": row.get("userid"),
+                    "user_name": row.get("user_name"),
                     "query": query,
                     "calls": row.get("calls", 0),
                     "rows": row.get("rows", 0),

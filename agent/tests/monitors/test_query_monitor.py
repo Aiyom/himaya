@@ -14,10 +14,11 @@ def test_query_monitor_is_base_monitor():
 async def test_collect_returns_events():
     connector = AsyncMock()
     connector.execute_query.return_value = [
-        {"userid": 1, "query": "SELECT phone FROM customers", "calls": 500, "rows": 25000, "total_exec_time": 1234.5, "mean_exec_time": 2.5},
+        {"userid": 1, "user_name": "app_reader", "query": "SELECT phone FROM customers", "calls": 500, "rows": 25000, "total_exec_time": 1234.5, "mean_exec_time": 2.5},
     ]
     events = await QueryMonitor(pii_tables=["customers"]).collect(connector)
     assert len(events) >= 1
+    assert events[0]["user_name"] == "app_reader"
 
 
 @pytest.mark.asyncio

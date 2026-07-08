@@ -644,6 +644,8 @@ body { background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans Ara
 
 .event-row { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 12px; padding: 12px; border-bottom: 1px solid var(--border); }
 .event-row strong { color: var(--ink); }
+.event-detail-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.event-detail-tags span { max-width: 260px; padding: 4px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: 10px; font-weight: 700; overflow-wrap: anywhere; }
 
 .empty-radar { min-height: 190px; display: grid; place-items: center; align-content: center; gap: 12px; color: var(--ink-muted); }
 .radar-scope { width: 76px; height: 76px; border: 1px solid var(--accent); border-radius: 50%; display: grid; place-items: center; color: var(--accent); position: relative; }

@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     monitor_interval: int = 60
     agent_mode: str = "daemon"
     offline_cache_path: str = "/var/lib/himaya/offline-cache.db"
+    client_timezone: str = "UTC"
+    business_hours_start: int = 8
+    business_hours_end: int = 18
+    export_watch_paths: str = ""
 
     model_config = {"env_prefix": "", "case_sensitive": False}
 
@@ -80,3 +84,7 @@ class Settings(BaseSettings):
             )
             idx += 1
         return targets
+
+    @property
+    def export_paths(self) -> list[str]:
+        return [item.strip() for item in self.export_watch_paths.split(",") if item.strip()]

@@ -231,7 +231,15 @@ export function SecurityCommandCenter({
         {view === 'events' && (
           snapshot.events.length ? (
             <div className="event-list">{snapshot.events.map((event) => (
-              <div className="event-row" key={event.id}><Siren size={18} /><div><strong>{humanize(event.event_type)}</strong><Text size="sm" c="dimmed">{event.recommended_action}</Text></div><Badge color={severityColor[event.severity] ?? 'gray'}>{event.risk_score}</Badge></div>
+              <div className="event-row" key={event.id}>
+                <Siren size={18} />
+                <div>
+                  <strong>{humanize(event.event_type)}</strong>
+                  <Text size="sm" c="dimmed">{event.recommended_action}</Text>
+                  <EventDetails details={event.details} />
+                </div>
+                <Badge color={severityColor[event.severity] ?? 'gray'}>{event.risk_score}</Badge>
+              </div>
             ))}</div>
           ) : <EmptyRadar label={t('security.noEvents')} />
         )}
@@ -242,6 +250,24 @@ export function SecurityCommandCenter({
 
 function Signal({ icon: Icon, label, value, tone }: { icon: typeof Activity; label: string; value: number; tone: string }) {
   return <div className={`signal signal-${tone}`}><Icon size={18} /><div><strong>{value}</strong><span>{label}</span></div></div>;
+}
+
+function EventDetails({ details }: { details: Record<string, unknown> }) {
+  const detail = typeof details.detail === 'string' ? details.detail : '';
+  const pairs = detail
+    .split(';')
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .slice(0, 6);
+  if (!pairs.length) return null;
+  return (
+    <div className="event-detail-tags">
+      {pairs.map((pair) => {
+        const [key, ...rest] = pair.split('=');
+        return <span key={pair}>{humanize(key)}: {rest.join('=')}</span>;
+      })}
+    </div>
+  );
 }
 
 function FindingRow({ finding, index }: { finding: SecurityFinding; index: number }) {

@@ -56,6 +56,10 @@ def test_create_components_simple_db_env():
             "DB_USER": "himaya_reader",
             "DB_PASS": "secret",
             "DB_SSL": "require",
+            "CLIENT_TIMEZONE": "Asia/Riyadh",
+            "BUSINESS_HOURS_START": "7",
+            "BUSINESS_HOURS_END": "19",
+            "EXPORT_WATCH_PATHS": "/exports,/backups",
         },
     ):
         components = create_agent_components()
@@ -66,3 +70,7 @@ def test_create_components_simple_db_env():
         assert target.db == "production"
         assert target.ssl == "require"
         assert target.type == "postgresql"
+        assert settings.client_timezone == "Asia/Riyadh"
+        assert settings.business_hours_start == 7
+        assert settings.business_hours_end == 19
+        assert settings.export_paths == ["/exports", "/backups"]
