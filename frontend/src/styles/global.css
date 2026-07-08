@@ -405,6 +405,20 @@ body { background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans Ara
 .company-intel-strip h3 { color: var(--ink); font-size: 18px; }
 .intel-risk-chips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; max-width: 560px; }
 
+[data-mantine-color-scheme="light"] .company-detail-page .company-command-primary {
+  color: var(--ink);
+  background: linear-gradient(135deg, var(--surface), var(--surface-hover));
+  border-color: var(--border);
+}
+[data-mantine-color-scheme="light"] .company-detail-page .company-command-primary .command-card-icon {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+[data-mantine-color-scheme="light"] .company-detail-page .company-command-primary span,
+[data-mantine-color-scheme="light"] .company-detail-page .company-command-primary small {
+  color: var(--ink-muted);
+}
+
 /* ============================================
    ADMIN — PLANS GRID
    ============================================ */
@@ -494,6 +508,37 @@ body { background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans Ara
 .signal-warning svg, .signal-warning strong { color: var(--warning); }
 .signal-cyan svg, .signal-cyan strong { color: var(--info); }
 .signal-good svg, .signal-good strong { color: var(--success); }
+
+[data-mantine-color-scheme="light"] .company-detail-page .security-stage {
+  color: var(--ink);
+  background: linear-gradient(135deg, var(--surface), var(--surface-hover));
+  border-color: var(--border);
+  box-shadow: var(--shadow-md);
+}
+[data-mantine-color-scheme="light"] .company-detail-page .security-stage-copy > p,
+[data-mantine-color-scheme="light"] .company-detail-page .stage-meta,
+[data-mantine-color-scheme="light"] .company-detail-page .score-orbit-inner small,
+[data-mantine-color-scheme="light"] .company-detail-page .signal span,
+[data-mantine-color-scheme="light"] .company-detail-page .signal svg {
+  color: var(--ink-muted);
+}
+[data-mantine-color-scheme="light"] .company-detail-page .score-orbit {
+  background: conic-gradient(var(--success) var(--score), var(--border) 0);
+}
+[data-mantine-color-scheme="light"] .company-detail-page .score-orbit.danger {
+  background: conic-gradient(var(--danger) var(--score), var(--border) 0);
+}
+[data-mantine-color-scheme="light"] .company-detail-page .score-orbit.watch {
+  background: conic-gradient(var(--warning) var(--score), var(--border) 0);
+}
+[data-mantine-color-scheme="light"] .company-detail-page .score-orbit::before {
+  background: var(--surface);
+  border-color: var(--border);
+}
+[data-mantine-color-scheme="light"] .company-detail-page .signal {
+  background: var(--surface);
+  border-color: var(--border);
+}
 
 /* ============================================
    SECURITY — FRAMEWORK MAP
