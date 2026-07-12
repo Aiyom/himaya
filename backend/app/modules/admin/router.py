@@ -12,6 +12,7 @@ from app.modules.admin.schemas import CompanyProfileUpdate, PlanUpdate
 from app.modules.admin.service import (
     decide_remediation,
     get_admin_overview,
+    get_agents_health,
     get_company_detail,
     list_remediations,
     update_company_profile,
@@ -27,6 +28,11 @@ router = APIRouter(
 @router.get("/overview")
 async def overview(session: AsyncSession = Depends(get_public_schema_session)):
     return api_response(data=await get_admin_overview(session))
+
+
+@router.get("/agents-health")
+async def agents_health(session: AsyncSession = Depends(get_public_schema_session)):
+    return api_response(data=await get_agents_health(session))
 
 
 @router.get("/companies/{tenant_id}")

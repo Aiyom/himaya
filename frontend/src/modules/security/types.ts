@@ -64,13 +64,23 @@ export type SecuritySnapshot = {
   findings: SecurityFinding[];
   events: Array<{
     id: string;
+    agent_id?: string;
+    tenant_schema?: string;
+    company_name?: string | null;
     event_type: string;
     severity: string;
     risk_score: number;
     details: Record<string, unknown>;
     related_controls: string[];
     recommended_action: string;
+    status?: 'new' | 'investigating' | 'resolved' | 'false_positive';
+    assignee_id?: string | null;
+    resolution?: string | null;
+    resolution_note?: string | null;
+    investigation_notes?: Array<{ user_id: string; note: string; created_at: string }>;
+    resolved_at?: string | null;
     created_at: string;
+    updated_at?: string;
   }>;
   heartbeats: Array<{
     id: string;
@@ -81,6 +91,9 @@ export type SecuritySnapshot = {
       anomalies_detected?: number;
       rules_enabled?: number;
       query_monitor_available?: boolean;
+      export_file_monitor_available?: boolean;
+      baseline_ready?: boolean;
+      events_sent?: number;
     };
     created_at: string;
   }>;

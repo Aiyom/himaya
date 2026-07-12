@@ -1,4 +1,4 @@
-import { BarChart3, Bot, Building2, CreditCard, Database, FileText, Gauge, ListChecks, LogOut, Settings, ShieldCheck, Wrench } from 'lucide-react';
+import { BarChart3, Bot, Building2, CreditCard, Database, FileText, Gauge, ListChecks, LogOut, Settings, ShieldAlert, ShieldCheck, Wrench } from 'lucide-react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/auth/AuthProvider';
@@ -11,6 +11,7 @@ const clientLinks = [
   { to: '/policy', key: 'policy', icon: FileText },
   { to: '/ropa', key: 'ropa', icon: ListChecks },
   { to: '/privacy-ops', key: 'privacyOps', icon: ShieldCheck },
+  { to: '/security-events', key: 'securityEvents', icon: ShieldAlert },
   { to: '/agents', key: 'agents', icon: Bot },
   { to: '/settings', key: 'settings', icon: Settings },
 ];
@@ -40,6 +41,7 @@ export function AppShell() {
                 { to: '/admin/plans', key: 'adminPlans', icon: CreditCard },
                 { to: '/admin/agents', key: 'adminAgents', icon: Bot },
                 { to: '/admin/analytics', key: 'adminAnalytics', icon: Gauge },
+                { to: '/admin/security-events', key: 'securityEvents', icon: ShieldAlert },
                 { to: '/admin/settings', key: 'adminSettings', icon: Wrench },
               ]
             : clientLinks

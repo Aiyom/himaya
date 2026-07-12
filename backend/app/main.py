@@ -16,6 +16,7 @@ from app.modules.policy.router import router as policy_router
 from app.modules.notifications.router import router as notifications_router
 from app.modules.ropa.router import router as ropa_router
 from app.modules.privacy_ops.router import router as privacy_ops_router
+from app.modules.security_events.router import router as security_events_router
 
 
 def create_app() -> FastAPI:
@@ -52,6 +53,7 @@ def create_app() -> FastAPI:
     app.include_router(policy_router, dependencies=[Depends(rate_limit_api)])
     app.include_router(ropa_router, dependencies=[Depends(rate_limit_api)])
     app.include_router(privacy_ops_router, dependencies=[Depends(rate_limit_api)])
+    app.include_router(security_events_router, dependencies=[Depends(rate_limit_api)])
 
     @app.get("/api/v1/health")
     async def health():

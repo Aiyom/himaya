@@ -23,6 +23,7 @@ const PlansPage = lazy(() => import('@/modules/admin/PlansPage').then(({ PlansPa
 const AdminAgentsPage = lazy(() => import('@/modules/admin/AdminAgentsPage').then(({ AdminAgentsPage }) => ({ default: AdminAgentsPage })));
 const AdminAnalyticsPage = lazy(() => import('@/modules/admin/AdminAnalyticsPage').then(({ AdminAnalyticsPage }) => ({ default: AdminAnalyticsPage })));
 const AdminSettingsPage = lazy(() => import('@/modules/admin/AdminSettingsPage').then(({ AdminSettingsPage }) => ({ default: AdminSettingsPage })));
+const SecurityEventsPage = lazy(() => import('@/modules/security/SecurityEventsPage').then(({ SecurityEventsPage }) => ({ default: SecurityEventsPage })));
 
 function loadPage(element: ReactNode) {
   return <Suspense fallback={<div className="page-loading">جار التحميل</div>}>{element}</Suspense>;
@@ -51,11 +52,13 @@ export const router = createBrowserRouter([
           { path: '/admin/plans', element: loadPage(<PlansPage />) },
           { path: '/admin/agents', element: loadPage(<AdminAgentsPage />) },
           { path: '/admin/analytics', element: loadPage(<AdminAnalyticsPage />) },
+          { path: '/admin/security-events', element: loadPage(<SecurityEventsPage />) },
           { path: '/admin/settings', element: loadPage(<AdminSettingsPage />) },
           { path: '/discovery', element: loadPage(<DiscoveryPage />) },
           { path: '/policy', element: loadPage(<PolicyPage />) },
           { path: '/ropa', element: loadPage(<RopaPage />) },
           { path: '/privacy-ops', element: loadPage(<PrivacyOpsPage />) },
+          { path: '/security-events', element: loadPage(<SecurityEventsPage />) },
           { path: '/settings', element: loadPage(<SettingsPage />) },
           { path: '/agents', element: loadPage(<AgentsPage />) },
         ],

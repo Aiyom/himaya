@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.agent_api.models import AgentKey
 from app.agent_api.read_service import get_security_snapshot, serialize_remediation
 from app.agent_api.report_models import (
+    AgentHeartbeatRecord,
     AuditFindingRecord,
     ComplianceReportRecord,
     RemediationRequestRecord,
@@ -125,6 +126,67 @@ async def get_tenant_privacy_stats(session: AsyncSession, tenant_schema: str) ->
         "vendors_total": vendors[0],
         "vendors_high_risk": vendors[1],
         "vendors_cross_border": vendors[2],
+    }
+
+
+async def get_agents_health(session: AsyncSession) -> dict:
+    rows = (
+        await session.execute(
+            select(AgentKey, Tenant)
+            .join(Tenant, Tenant.id == AgentKey.tenant_id)
+            .order_by(Tenant.name, AgentKey.created_at.desc())
+        )
+    ).all()
+    online_after = datetime.now(UTC) - timedelta(minutes=3)
+    agents = []
+    for agent, tenant in rows:
+        latest_heartbeat = (
+            await session.execute(
+                select(AgentHeartbeatRecord)
+                .where(
+                    AgentHeartbeatRecord.agent_id == str(agent.id),
+                    AgentHeartbeatRecord.tenant_schema == tenant.schema_name,
+                )
+                .order_by(AgentHeartbeatRecord.created_at.desc())
+                .limit(1)
+            )
+        ).scalar_one_or_none()
+        metrics = latest_heartbeat.metrics if latest_heartbeat else {}
+        is_online = bool(
+            agent.is_active
+            and agent.last_heartbeat_at
+            and agent.last_heartbeat_at >= online_after
+        )
+        agents.append(
+            {
+                "id": str(agent.id),
+                "name": agent.name,
+                "company_id": str(tenant.id),
+                "company_name": tenant.name,
+                "tenant_schema": tenant.schema_name,
+                "is_active": agent.is_active,
+                "is_online": is_online,
+                "last_used_at": agent.last_used_at,
+                "last_heartbeat_at": agent.last_heartbeat_at,
+                "last_scan_at": agent.last_scan_at,
+                "metrics": metrics,
+                "capabilities": {
+                    "database_reachable": bool(metrics.get("database_reachable")),
+                    "query_monitor": bool(metrics.get("query_monitor_available")),
+                    "export_file_monitor": bool(metrics.get("export_file_monitor_available")),
+                    "baseline_ready": bool(metrics.get("baseline_ready")),
+                },
+            }
+        )
+    return {
+        "agents": agents,
+        "summary": {
+            "total": len(agents),
+            "online": sum(item["is_online"] for item in agents),
+            "offline": sum(not item["is_online"] for item in agents),
+            "query_monitor": sum(item["capabilities"]["query_monitor"] for item in agents),
+            "export_file_monitor": sum(item["capabilities"]["export_file_monitor"] for item in agents),
+        },
     }
 
 

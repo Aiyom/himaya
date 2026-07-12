@@ -16,7 +16,8 @@
     "privacyOps": "PDPL Ops",
     "agents": "Agents",
     "settings": "Settings",
-    "logout": "Logout"
+    "logout": "Logout",
+    "securityEvents": "Security Events"
   },
   "auth": {
     "login": "Login",
@@ -271,7 +272,20 @@
       "status": "Status",
       "lastHeartbeat": "Last heartbeat",
       "online": "Online",
-      "offline": "Offline"
+      "offline": "Offline",
+      "capabilities": "Capabilities",
+      "metrics": "Metrics",
+      "exportWatcher": "Export watcher",
+      "db": "DB",
+      "query": "Query",
+      "export": "Export",
+      "baseline": "Baseline",
+      "ready": "ready",
+      "learning": "learning",
+      "on": "on",
+      "off": "off",
+      "queries": "queries",
+      "anomalies": "anomalies"
     },
     "analyticsPage": {
       "title": "Platform Analytics",
@@ -434,5 +448,38 @@
     "noData": "No data",
     "refresh": "Refresh",
     "language": "Interface language"
+  },
+  "securityEvents": {
+    "eyebrow": "Investigation queue",
+    "title": "Security Events",
+    "subtitle": "Suspicious activity, data export and agent findings in one investigation workspace",
+    "open": "Open",
+    "critical": "Critical",
+    "investigating": "Investigating",
+    "resolved": "Resolved",
+    "allStatuses": "All statuses",
+    "allSeverities": "All severities",
+    "empty": "No events found",
+    "investigation": "Investigation",
+    "company": "Company",
+    "source": "Source",
+    "data": "Data",
+    "volume": "Volume",
+    "time": "Time",
+    "controls": "Controls",
+    "notes": "Investigation notes",
+    "noNotes": "No notes yet",
+    "addNote": "Add note",
+    "status": {
+      "new": "New",
+      "investigating": "Investigating",
+      "resolved": "Resolved",
+      "false_positive": "False positive"
+    },
+    "actions": {
+      "investigate": "Investigate",
+      "resolve": "Resolve",
+      "falsePositive": "False positive"
+    }
   }
 }

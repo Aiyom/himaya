@@ -181,7 +181,14 @@ async def get_security_snapshot(session: AsyncSession, tenant_schema: str) -> di
                 "details": item.details,
                 "related_controls": item.related_controls,
                 "recommended_action": item.recommended_action,
+                "status": item.status,
+                "assignee_id": str(item.assignee_id) if item.assignee_id else None,
+                "resolution": item.resolution,
+                "resolution_note": item.resolution_note,
+                "investigation_notes": item.investigation_notes,
+                "resolved_at": item.resolved_at,
                 "created_at": item.created_at,
+                "updated_at": item.updated_at,
             }
             for item in events
         ],

@@ -16,7 +16,8 @@
     "privacyOps": "PDPL операции",
     "agents": "Агенты",
     "settings": "Настройки",
-    "logout": "Выйти"
+    "logout": "Выйти",
+    "securityEvents": "События безопасности"
   },
   "auth": {
     "login": "Вход",
@@ -271,7 +272,20 @@
       "status": "Статус",
       "lastHeartbeat": "Последний пульс",
       "online": "Онлайн",
-      "offline": "Оффлайн"
+      "offline": "Оффлайн",
+      "capabilities": "Возможности",
+      "metrics": "Метрики",
+      "exportWatcher": "Export watcher",
+      "db": "БД",
+      "query": "Query",
+      "export": "Export",
+      "baseline": "Baseline",
+      "ready": "готов",
+      "learning": "обучение",
+      "on": "on",
+      "off": "off",
+      "queries": "запросов",
+      "anomalies": "аномалий"
     },
     "analyticsPage": {
       "title": "Аналитика платформы",
@@ -434,5 +448,38 @@
     "noData": "Нет данных",
     "refresh": "Обновить",
     "language": "Язык интерфейса"
+  },
+  "securityEvents": {
+    "eyebrow": "Очередь расследований",
+    "title": "Security Events",
+    "subtitle": "Подозрительная активность, выгрузки данных и действия агента в одном рабочем журнале",
+    "open": "Открытые",
+    "critical": "Критичные",
+    "investigating": "В расследовании",
+    "resolved": "Закрытые",
+    "allStatuses": "Все статусы",
+    "allSeverities": "Все уровни",
+    "empty": "Событий нет",
+    "investigation": "Расследование",
+    "company": "Компания",
+    "source": "Источник",
+    "data": "Данные",
+    "volume": "Объём",
+    "time": "Время",
+    "controls": "Контроли",
+    "notes": "Заметки расследования",
+    "noNotes": "Заметок пока нет",
+    "addNote": "Добавить заметку",
+    "status": {
+      "new": "Новые",
+      "investigating": "В расследовании",
+      "resolved": "Закрыто",
+      "false_positive": "Ложное срабатывание"
+    },
+    "actions": {
+      "investigate": "Взять в работу",
+      "resolve": "Закрыть",
+      "falsePositive": "False positive"
+    }
   }
 }

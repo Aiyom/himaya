@@ -56,8 +56,17 @@ class AgentEventRecord(PublicBase):
     details: Mapped[dict] = mapped_column(JSONB)
     related_controls: Mapped[list] = mapped_column(JSONB)
     recommended_action: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(30), default="new", index=True)
+    assignee_id: Mapped[uuid.UUID | None] = mapped_column(nullable=True)
+    resolution: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    resolution_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    investigation_notes: Mapped[list] = mapped_column(JSONB, default=list)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), index=True
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
 
 

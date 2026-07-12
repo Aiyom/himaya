@@ -16,7 +16,8 @@
     "privacyOps": "عمليات PDPL",
     "agents": "الوكلاء",
     "settings": "الإعدادات",
-    "logout": "تسجيل الخروج"
+    "logout": "تسجيل الخروج",
+    "securityEvents": "أحداث الأمن"
   },
   "auth": {
     "login": "تسجيل الدخول",
@@ -271,7 +272,20 @@
       "status": "الحالة",
       "lastHeartbeat": "آخر نبض",
       "online": "متصل",
-      "offline": "غير متصل"
+      "offline": "غير متصل",
+      "capabilities": "القدرات",
+      "metrics": "المقاييس",
+      "exportWatcher": "مراقبة التصدير",
+      "db": "قاعدة البيانات",
+      "query": "الاستعلامات",
+      "export": "التصدير",
+      "baseline": "خط الأساس",
+      "ready": "جاهز",
+      "learning": "يتعلم",
+      "on": "مفعل",
+      "off": "متوقف",
+      "queries": "استعلامات",
+      "anomalies": "شذوذ"
     },
     "analyticsPage": {
       "title": "تحليلات المنصة",
@@ -434,5 +448,38 @@
     "noData": "لا توجد بيانات",
     "refresh": "تحديث",
     "language": "لغة الواجهة"
+  },
+  "securityEvents": {
+    "eyebrow": "قائمة التحقيق",
+    "title": "أحداث الأمن",
+    "subtitle": "النشاط المشبوه وتصدير البيانات ونتائج الوكيل في مساحة تحقيق واحدة",
+    "open": "مفتوحة",
+    "critical": "حرجة",
+    "investigating": "قيد التحقيق",
+    "resolved": "مغلقة",
+    "allStatuses": "كل الحالات",
+    "allSeverities": "كل المستويات",
+    "empty": "لا توجد أحداث",
+    "investigation": "التحقيق",
+    "company": "الشركة",
+    "source": "المصدر",
+    "data": "البيانات",
+    "volume": "الحجم",
+    "time": "الوقت",
+    "controls": "الضوابط",
+    "notes": "ملاحظات التحقيق",
+    "noNotes": "لا توجد ملاحظات بعد",
+    "addNote": "إضافة ملاحظة",
+    "status": {
+      "new": "جديد",
+      "investigating": "قيد التحقيق",
+      "resolved": "مغلق",
+      "false_positive": "إنذار خاطئ"
+    },
+    "actions": {
+      "investigate": "بدء التحقيق",
+      "resolve": "إغلاق",
+      "falsePositive": "إنذار خاطئ"
+    }
   }
 }
