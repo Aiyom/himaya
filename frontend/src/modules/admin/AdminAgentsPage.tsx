@@ -57,14 +57,19 @@ export function AdminAgentsPage() {
         </div>
       </header>
 
-      <section className="events-summary animate-in delay-1">
-        <AgentMetric icon={Bot} label={t('admin.agentsPage.title')} value={health.data.summary.total} />
-        <AgentMetric icon={Activity} label={t('admin.agentsPage.online')} value={health.data.summary.online} />
-        <AgentMetric icon={Radar} label={t('security.queryActive')} value={health.data.summary.query_monitor} />
-        <AgentMetric icon={Database} label={t('admin.agentsPage.exportWatcher')} value={health.data.summary.export_file_monitor} />
+      <section className="platform-metrics animate-in delay-1">
+        <AgentMetric icon={Bot} label={t('admin.agentsPage.title')} value={health.data.summary.total} tone="ink" />
+        <AgentMetric icon={Activity} label={t('admin.agentsPage.online')} value={health.data.summary.online} tone="good" />
+        <AgentMetric icon={Radar} label={t('security.queryActive')} value={health.data.summary.query_monitor} tone="cyan" />
+        <AgentMetric icon={Database} label={t('admin.agentsPage.exportWatcher')} value={health.data.summary.export_file_monitor} tone="good" />
       </section>
 
-      <div className="table-scroll animate-in delay-2">
+      <section className="portfolio-section animate-in delay-2">
+        <div className="section-heading">
+          <div><Text className="section-kicker">{t('admin.agentsPage.capabilities')}</Text><Title order={2}>{t('admin.agentsPage.title')}</Title></div>
+          <Text size="sm" c="dimmed">{health.data.summary.online}/{health.data.summary.total} {t('admin.agentsPage.online')}</Text>
+        </div>
+        <div className="table-scroll">
         <Table className="admin-table" highlightOnHover>
           <Table.Thead>
             <Table.Tr>
@@ -103,19 +108,14 @@ export function AdminAgentsPage() {
             ))}
           </Table.Tbody>
         </Table>
-      </div>
+        </div>
+      </section>
     </div>
   );
 }
 
-function AgentMetric({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: number }) {
+function AgentMetric({ icon: Icon, label, value, tone }: { icon: LucideIcon; label: string; value: number; tone: string }) {
   return (
-    <div className="admin-privacy-tile">
-      <Icon />
-      <div>
-        <span>{label}</span>
-        <strong>{value}</strong>
-      </div>
-    </div>
+    <div className={`platform-metric metric-${tone}`}><Icon size={19} /><div><span>{label}</span><strong>{value}</strong></div></div>
   );
 }

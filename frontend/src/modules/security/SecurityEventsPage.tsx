@@ -173,7 +173,7 @@ export function SecurityEventsPage() {
                 <Title order={2}>{humanize(selected.event_type)}</Title>
                 <Text c="dimmed">{selected.recommended_action}</Text>
               </div>
-              <div className="risk-score-badge">{selected.risk_score}</div>
+              <div className="risk-score-badge" data-score={selected.risk_score}>{selected.risk_score}</div>
             </div>
 
             <div className="event-evidence-grid">
